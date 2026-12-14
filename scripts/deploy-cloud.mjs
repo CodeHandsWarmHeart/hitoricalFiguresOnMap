@@ -16,6 +16,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { execSync } from 'node:child_process';
 
@@ -109,9 +110,8 @@ if (!SKIP_R2) {
 
 if (!SKIP_TRAE) {
   step(7, 'trae-deploy（部署静态站）', () => {
-    // 构建 deploy 包
-    const deployDir = path.join(ROOT, '_deploy');
-    if (fs.existsSync(deployDir)) fs.rmSync(deployDir, { recursive: true });
+    // 构建 deploy 包 —— Trae CLI 要求 source-dir 必须在系统临时目录下
+    const deployDir = path.join(os.tmpdir(), `trae-deploy-cloud-${Date.now()}`);
     fs.mkdirSync(path.join(deployDir, 'public'), { recursive: true });
     
     fs.copyFileSync(path.join(ROOT, 'index.html'), path.join(deployDir, 'public', 'index.html'));
@@ -123,7 +123,7 @@ if (!SKIP_TRAE) {
     const cli = 'C:\\Users\\02\\.trae-cn\\plugins\\trae-remote-official\\deployment\\0.0.43\\skills\\deployment\\bin\\win32-x64\\trae-deploy.exe';
     const title = `云化部署 ${new Date().toISOString().slice(0,16).replace('T',' ')}`;
     // execSync 在 Windows 走 cmd.exe，不能用 PowerShell 的 & 调用符；路径加引号直接执行
-    run(`"${cli}" deployments create --site-id 37ouyxc2ydbbtzmc3v5 --title "${title}" --description "云化:JSON拆出+R2对象存储+CDN加速" --type static-web --source-dir "${deployDir}" --execution-config "${path.join(deployDir, 'exec-config.json')}" --app-tags 101,167,267`);
+    run(`"${cli}" deployments create --site-id 37ouyxc2ydbbtzmc3v5 --title "${title}" --description "云化:JSON数据层+CDN支持" --type static-web --source-dir "${deployDir}" --execution-config "${path.join(deployDir, 'exec-config.json')}" --app-tags 101,167,267`);
   });
 } else {
   console.log('   ⏭ 跳过 Trae 部署');
