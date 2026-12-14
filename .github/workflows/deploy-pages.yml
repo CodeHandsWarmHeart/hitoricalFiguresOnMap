@@ -24,11 +24,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Prepare site (only runtime files)
-        run: |
-          mkdir -p _site
-          cp index.html _site/
-          cp -r css js data images _site/
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Prepare site (versioned assets)
+        run: node scripts/build-site.mjs --out _site --version "${GITHUB_SHA::7}"
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

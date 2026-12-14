@@ -21,3 +21,6 @@ _test*.txt
 # 系统
 .DS_Store
 Thumbs.db
+
+_site/
+_site_test/

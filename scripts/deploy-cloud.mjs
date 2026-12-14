@@ -112,12 +112,9 @@ if (!SKIP_TRAE) {
   step(7, 'trae-deploy（部署静态站）', () => {
     // 构建 deploy 包 —— Trae CLI 要求 source-dir 必须在系统临时目录下
     const deployDir = path.join(os.tmpdir(), `trae-deploy-cloud-${Date.now()}`);
-    fs.mkdirSync(path.join(deployDir, 'public'), { recursive: true });
-    
-    fs.copyFileSync(path.join(ROOT, 'index.html'), path.join(deployDir, 'public', 'index.html'));
-    for (const d of ['css', 'js', 'data', 'images']) {
-      fs.cpSync(path.join(ROOT, d), path.join(deployDir, 'public', d), { recursive: true });
-    }
+    const publicDir = path.join(deployDir, 'public');
+    // 用 build-site 生成带版本号的站点到 public/
+    run(`node scripts/build-site.mjs --out "${publicDir}"`);
     fs.writeFileSync(path.join(deployDir, 'exec-config.json'), '{}');
     
     const cli = 'C:\\Users\\02\\.trae-cn\\plugins\\trae-remote-official\\deployment\\0.0.43\\skills\\deployment\\bin\\win32-x64\\trae-deploy.exe';

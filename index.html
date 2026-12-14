@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>中国历史人物 · 生平足迹</title>
-<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/main.css?v=__BUILD_VERSION__">
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
 </head>
 <body>
@@ -115,11 +115,13 @@
 <script>
   // 云端 CDN 地址（留空=同域，填写如 https://cdn.example.com/）
   const CDN_BASE = '';
+  // 构建时由 scripts/build-site.mjs 替换为 git sha，用于击穿缓存
+  const BUILD_VERSION = '__BUILD_VERSION__';
 
   // 把 Promise 挂到 window，boot() 里 await 它
   window.__dataReady = (async () => {
     // 每个文件单独 catch：一个坏了不影响其他数据，也不会丢弃已成功的 characters
-    const fetchJson = (p) => fetch(CDN_BASE + p)
+    const fetchJson = (p) => fetch(CDN_BASE + p + '?v=' + BUILD_VERSION)
       .then(r => r.ok ? r.json() : null)
       .catch(e => { console.warn('JSON 加载失败:', p, e.message); return null; });
 
@@ -151,18 +153,18 @@
 </script>
 
 <!-- 本地 fallback（必须有，保证无网络也能跑） -->
-<script src="js/data/dynasties.js"></script>
-<script src="js/data/locations.js"></script>
-<script src="js/data/characters.js"></script>
+<script src="js/data/dynasties.js?v=__BUILD_VERSION__"></script>
+<script src="js/data/locations.js?v=__BUILD_VERSION__"></script>
+<script src="js/data/characters.js?v=__BUILD_VERSION__"></script>
 
-<script src="js/map/china-map.js"></script>
-<script src="js/map/character-list.js"></script>
-<script src="js/timeline/main-timeline.js"></script>
-<script src="js/character/character-timeline.js"></script>
-<script src="js/character/character-path.js"></script>
-<script src="js/character/character-events.js"></script>
+<script src="js/map/china-map.js?v=__BUILD_VERSION__"></script>
+<script src="js/map/character-list.js?v=__BUILD_VERSION__"></script>
+<script src="js/timeline/main-timeline.js?v=__BUILD_VERSION__"></script>
+<script src="js/character/character-timeline.js?v=__BUILD_VERSION__"></script>
+<script src="js/character/character-path.js?v=__BUILD_VERSION__"></script>
+<script src="js/character/character-events.js?v=__BUILD_VERSION__"></script>
 
-<script src="js/main.js"></script>
+<script src="js/main.js?v=__BUILD_VERSION__"></script>
 
 </body>
 </html>
