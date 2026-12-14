@@ -17,10 +17,13 @@ function check(condition, message) {
 const readJson = p => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
 const hash = v => crypto.createHash('sha256').update(JSON.stringify(v)).digest('hex');
 
-const baseline = readJson(`${SPEC}/baseline-characters.json`);
-const preFinal = readJson(`${SPEC}/pre-final-characters.json`);
+const optionalJson = p => fs.existsSync(path.join(ROOT, p)) ? readJson(p) : null;
+const baseline = optionalJson(`${SPEC}/baseline-characters.json`);
+const preFinal = optionalJson(`${SPEC}/pre-final-characters.json`);
 const people = readJson('data/characters.json');
-const report = readJson(`${SPEC}/import-report.json`);
+const report = optionalJson('data/atlas/import-report.json') || readJson(`${SPEC}/import-report.json`);
+if (!baseline) checks.push('公开克隆模式：本地原始人物基线不可用，跳过基线图片/ID 对比');
+if (!preFinal) checks.push('公开克隆模式：本地导入前快照不可用，跳过字段保护对比');
 const byId = new Map(people.map(c => [c.id, c]));
 check(byId.size === people.length, '人物 ID 唯一');
 check(people.length === 282, `人物总数为 282（实际 ${people.length}）`);
@@ -36,7 +39,7 @@ function collectImages(value, out) {
   if (typeof value.url === 'string' && /\.(jpe?g|png|webp|gif)(\?|$)/i.test(value.url)) out.push(value.url);
   Object.values(value).forEach(v => collectImages(v, out));
 }
-for (const before of baseline) {
+for (const before of baseline || []) {
   const after = byId.get(before.id);
   check(!!after, `原人物仍存在：${before.id}`);
   if (!after) continue;
@@ -50,7 +53,7 @@ for (const before of baseline) {
   imagesAfter += afterImages.length;
 }
 // 最终导入前快照覆盖任务期间外部配图更新；这些记录的 events/nodes 等也不得被导入器回退。
-for (const before of preFinal) {
+for (const before of preFinal || []) {
   if (before.id.startsWith('js_')) continue;
   const after = byId.get(before.id);
   for (const [key, value] of Object.entries(before)) {
@@ -144,6 +147,10 @@ const result = {
   nodes: people.reduce((n, c) => n + c.nodes.length, 0),
   atlasFeatures: featureCount,
 };
-fs.writeFileSync(path.join(ROOT, SPEC, 'data-audit.json'), JSON.stringify(result, null, 2));
+if (fs.existsSync(path.join(ROOT, SPEC))) {
+  fs.writeFileSync(path.join(ROOT, SPEC, 'data-audit.json'), JSON.stringify(result, null, 2));
+}
+fs.mkdirSync(path.join(ROOT, 'data/atlas'), { recursive: true });
+fs.writeFileSync(path.join(ROOT, 'data/atlas/audit-result.json'), JSON.stringify(result, null, 2));
 console.log(JSON.stringify({ ...result, errors: errors.slice(0, 30) }, null, 2));
 if (errors.length) process.exit(1);

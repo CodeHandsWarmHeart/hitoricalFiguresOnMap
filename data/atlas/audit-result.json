@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "checks": 7949,
+  "errors": [],
+  "preservedFields": 1395,
+  "imagesBefore": 91,
+  "imagesAfter": 96,
+  "people": 282,
+  "nodes": 1484,
+  "atlasFeatures": 1249
+}
