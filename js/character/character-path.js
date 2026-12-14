@@ -20,7 +20,7 @@ window.CharacterPath = (function() {
     let prev = null;
     for (let i = nodeIndex - 1; i >= 0; i--) {
       const p = nodes[i];
-      if (p.province && p.city) { prev = p; break; }
+      if (p.coord || (p.province && p.city)) { prev = p; break; }
     }
 
     ChinaMap.clearAllMarks();

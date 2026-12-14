@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>中国历史人物 · 生平足迹</title>
 <link rel="stylesheet" href="css/main.css?v=__BUILD_VERSION__">
-<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<script src="js/vendor/echarts.min.js?v=__BUILD_VERSION__"></script>
 </head>
 <body>
 
@@ -16,7 +16,7 @@
   <header class="top-bar">
     <div class="title">
       <h1>中国历史人物 · 生平足迹</h1>
-      <p class="subtitle">拖动时间轴，见证千古风流人物</p>
+      <p class="subtitle">拖动时间轴，见证千古风流人物 · <a href="https://github.com/DeanChensj/jiangshan-map" target="_blank" rel="noopener noreferrer">历史疆域：江山时序</a></p>
     </div>
     <div class="dynasty-info" id="dynasty-info">
       <span class="dynasty-name">—</span>
@@ -47,6 +47,7 @@
           <span class="event-meta" id="event-meta">—</span>
         </div>
         <div class="event-images" id="event-images"></div>
+        <div class="event-source" id="event-source" style="display:none;"></div>
         <div class="event-body">
           <p id="event-text">—</p>
         </div>
@@ -61,6 +62,7 @@
     <aside class="right-panel" id="right-panel">
       <div class="panel-header">
         <span class="panel-title">详情</span>
+        <button class="mobile-detail-close" id="mobile-detail-close" type="button" aria-label="关闭详情">✕</button>
       </div>
       <div class="right-content" id="right-content">
         <p class="hint">拖动时间轴，左侧会出现该年份存活的历史人物。<br>点选人物后，下方会出现该人物专属的时间轴。</p>
@@ -113,6 +115,7 @@
 
 <!-- 本地 fallback：先同步加载，保证后续任何时刻都有完整数据 -->
 <script src="js/data/dynasties.js?v=__BUILD_VERSION__"></script>
+<script src="js/data/data-helpers.js?v=__BUILD_VERSION__"></script>
 <script src="js/data/locations.js?v=__BUILD_VERSION__"></script>
 <script src="js/data/characters.js?v=__BUILD_VERSION__"></script>
 
@@ -141,6 +144,7 @@
       if (chars)  HISTORY_DATA.characters = chars;
       if (locs)   HISTORY_DATA.locations  = locs;
       if (dyns)   HISTORY_DATA.dynasties  = dyns;
+      // JSON 只替换数组/对象，不替换 data-helpers.js 中的方法；此处无需重新绑定。
 
       console.log('✅ 云端数据加载成功',
         chars ? `人物${chars.length}` : '本地fallback',
@@ -152,6 +156,7 @@
   })();
 </script>
 
+<script src="js/map/historical-atlas.js?v=__BUILD_VERSION__"></script>
 <script src="js/map/china-map.js?v=__BUILD_VERSION__"></script>
 <script src="js/map/character-list.js?v=__BUILD_VERSION__"></script>
 <script src="js/timeline/main-timeline.js?v=__BUILD_VERSION__"></script>

@@ -81,7 +81,7 @@ html = html.split('__IMG_CDN__').join(imgCdn);
 fs.writeFileSync(path.join(outDir, 'index.html'), html, 'utf8');
 
 // 其余运行时目录原样复制
-for (const dir of ['css', 'js', 'data', 'images']) {
+for (const dir of ['css', 'js', 'data', 'images', 'licenses']) {
   const src = path.join(ROOT, dir);
   if (fs.existsSync(src)) {
     fs.cpSync(src, path.join(outDir, dir), { recursive: true });

@@ -123,6 +123,7 @@ window.CharTimeline = (function() {
     renderHandle();
     renderPlayButton();
     updateHeader();
+    updateEmptyState();
 
     // 自动点选第一个节点（同时开启播放）
     const firstIdx = findFirstInteractiveNode();
@@ -135,6 +136,33 @@ window.CharTimeline = (function() {
     }
   }
 
+  function updateEmptyState() {
+    const bar = document.getElementById('char-timeline-bar');
+    if (!bar) return;
+    const container = document.getElementById('char-timeline-container');
+    let empty = document.querySelector('.char-empty-nodes');
+    const count = character?.nodes?.length || 0;
+    container?.classList.toggle('is-empty', count === 0);
+    if (!count) {
+      if (!empty) {
+        empty = document.createElement('div');
+        empty.className = 'char-empty-nodes';
+        empty.textContent = '暂无可靠的地点或事件节点；生平简介与来源见右侧详情。';
+        bar.appendChild(empty);
+      }
+      empty.style.display = 'block';
+    } else if (empty) {
+      empty.style.display = 'none';
+    }
+    ['char-play-prev', 'char-play-btn', 'char-play-next'].forEach(id => {
+      const btn = document.getElementById(id);
+      if (btn) {
+        btn.disabled = count === 0;
+        btn.classList.toggle('is-disabled', count === 0);
+      }
+    });
+  }
+
   function show() {
     document.getElementById('char-timeline-container').style.display = 'block';
   }
@@ -143,6 +171,7 @@ window.CharTimeline = (function() {
     document.getElementById('char-timeline-container').style.display = 'none';
     stopPlay();
     character = null;
+    document.getElementById('char-timeline-container')?.classList.remove('is-empty');
   }
 
   function updateHeader() {
@@ -256,7 +285,10 @@ window.CharTimeline = (function() {
 
   /** 相对跳转：-1 上一节点，+1 下一节点 */
   function jumpRelative(delta) {
-    if (!character || !character.nodes || character.nodes.length === 0) return;
+    if (!character || !character.nodes || character.nodes.length === 0) {
+      stopPlay();
+      return;
+    }
     // 如果从未播放过或无效，从 0 开始
     let baseIdx = (playCurrentIdx >= 0 && playCurrentIdx < character.nodes.length) ? playCurrentIdx : 0;
     let targetIdx = baseIdx + delta;

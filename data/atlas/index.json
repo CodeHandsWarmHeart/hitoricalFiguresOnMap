@@ -1,0 +1,1327 @@
+{
+  "format": 1,
+  "name": "江山时序 Jiangshan Atlas — 政权边界精简包",
+  "upstream": "https://github.com/DeanChensj/jiangshan-map",
+  "upstreamCommit": "2e621f3f3831dc5ca4d12399e9f0de08b8f05a03",
+  "copyright": "Copyright © 2026 DeanChensj and contributors",
+  "license": "GPL-3.0",
+  "licenseFile": "licenses/jiangshan-map-GPL-3.0.txt",
+  "correspondingSource": "https://github.com/CodeHandsWarmHeart/hitoricalFiguresOnMap",
+  "extractedAt": "deterministic-import",
+  "allowedRoles": [
+    "main",
+    "rival",
+    "secondary",
+    "protectorate"
+  ],
+  "excluded": "All features with properties.category (CHGIS/Hartwell-derived commanderies/prefectures/etc.), and neighbor features.",
+  "boundaryNotice": "历史疆域为示意性复原，非测绘成果，不作为精确或权威边界依据。",
+  "upstreamSources": [
+    "DeanChensj/jiangshan-map (GPL-3.0)",
+    "aourednik/historical-basemaps (GPL-3.0)",
+    "CHGIS V6 and Robert M. Hartwell China Historical GIS — excluded from this package; not redistributed"
+  ],
+  "dynasties": [
+    {
+      "key": "zhanguo",
+      "title": "战国",
+      "fromYear": -403,
+      "toYear": -221,
+      "phases": [
+        {
+          "until": -375,
+          "snap": "s_zhanguo_a",
+          "overview": "前 403 — 前 376 · 三家分晋、田氏代齐与魏霸中原：七雄并立，郑、宋、巴、蜀、越、中山尚存"
+        },
+        {
+          "until": -330,
+          "snap": "s_zhanguo_a1",
+          "overview": "前 375 — 前 331 · 韩灭郑迁都新郑、商鞅变法与桂陵马陵之战：宋、巴、蜀、越、中山尚存"
+        },
+        {
+          "until": -316,
+          "snap": "s_zhanguo_a2",
+          "overview": "前 330 — 前 317 · 雕阴之战秦尽取河西、继纳上郡与五国相王：宋、巴、蜀、越、中山、义渠尚存"
+        },
+        {
+          "until": -306,
+          "snap": "s_zhanguo_b0",
+          "overview": "前 316 — 前 307 · 秦司马错灭巴蜀、丹阳之战取汉中：宋、越、中山、义渠尚存"
+        },
+        {
+          "until": -300,
+          "snap": "s_zhanguo_b1",
+          "overview": "前 306 — 前 301 · 楚怀王灭越尽取旧吴之地：宋、中山、义渠尚存，燕尚未东辟辽东"
+        },
+        {
+          "until": -296,
+          "snap": "s_zhanguo_b",
+          "overview": "前 300 — 前 297 · 燕将秦开辟燕北五郡、赵武灵王辟云中：劲宋尚存"
+        },
+        {
+          "until": -278,
+          "snap": "s_zhanguo_b2",
+          "overview": "前 296 — 前 279 · 赵灭中山、齐湣王灭宋与五国伐齐：齐楚魏三分宋地，乐毅破齐"
+        },
+        {
+          "until": -249,
+          "snap": "s_zhanguo_c",
+          "overview": "前 278 — 前 250 · 白起拔郢、秦灭义渠与长平之战：秦取南郡上党北地，鲁周尚存"
+        },
+        {
+          "until": -247,
+          "snap": "s_zhanguo_c2",
+          "overview": "前 249 — 前 248 · 楚考烈王灭鲁与秦灭两周：鲁国并入楚境，秦置三川郡"
+        },
+        {
+          "until": -242,
+          "snap": "s_zhanguo_c3",
+          "overview": "前 247 — 前 243 · 蒙骜攻赵取晋阳：秦置太原郡，赵失发祥旧地"
+        },
+        {
+          "until": -230,
+          "snap": "s_zhanguo_d",
+          "overview": "前 242 — 前 231 · 秦置东郡与秦王政亲政：秦地东接齐境，腰斩六国合纵"
+        },
+        {
+          "until": -228,
+          "snap": "s_zhanguo_e1",
+          "overview": "前 230 — 前 229 · 秦王扫六合之首灭韩国：内史腾俘韩王安，置颍川郡"
+        },
+        {
+          "until": -226,
+          "snap": "s_zhanguo_e2",
+          "overview": "前 228 — 前 227 · 秦王扫六合之攻克邯郸灭赵：王翦破赵俘赵王迁，公子嘉北奔代郡"
+        },
+        {
+          "until": -225,
+          "snap": "s_zhanguo_e3",
+          "overview": "前 226 · 秦王扫六合之易水破燕：荆轲刺秦后王翦攻拔燕都蓟城，燕王喜东退辽东"
+        },
+        {
+          "until": -223,
+          "snap": "s_zhanguo_e4",
+          "overview": "前 225 — 前 224 · 秦王扫六合之水灌大梁灭魏：王贲引河沟灌城，魏王假出降，三晋尽入秦"
+        },
+        {
+          "until": -222,
+          "snap": "s_zhanguo_e5",
+          "overview": "前 223 · 秦王扫六合之王翦六十万灭楚：破寿春俘楚王负刍，楚亡，燕代齐尚存"
+        },
+        {
+          "until": -221,
+          "snap": "s_zhanguo_e6",
+          "overview": "前 222 · 秦王扫六合之王贲灭燕与代：平辽东、灭代郡、定江南，六国唯余齐国孤悬东海"
+        }
+      ],
+      "fallbackSnap": "s_zhanguo"
+    },
+    {
+      "key": "qin",
+      "title": "秦",
+      "fromYear": -221,
+      "toYear": -202,
+      "phases": [
+        {
+          "until": -215,
+          "snap": "s_qin_a",
+          "overview": ""
+        },
+        {
+          "until": -214,
+          "snap": "s_qin_b",
+          "overview": ""
+        },
+        {
+          "until": -209,
+          "snap": "s_qin",
+          "overview": ""
+        },
+        {
+          "until": -207,
+          "snap": "s_qin_c",
+          "overview": ""
+        },
+        {
+          "until": -206,
+          "snap": "s_qin_d",
+          "overview": ""
+        },
+        {
+          "until": -202,
+          "snap": "s_qin_chuhan",
+          "overview": ""
+        }
+      ],
+      "fallbackSnap": "s_qin"
+    },
+    {
+      "key": "xihan",
+      "title": "西汉",
+      "fromYear": -202,
+      "toYear": 25,
+      "phases": [
+        {
+          "until": -174,
+          "snap": "s_xihan_a",
+          "overview": ""
+        },
+        {
+          "until": -127,
+          "snap": "s_xihan_a2",
+          "overview": ""
+        },
+        {
+          "until": -121,
+          "snap": "s_xihan_b1",
+          "overview": ""
+        },
+        {
+          "until": -111,
+          "snap": "s_xihan_b2",
+          "overview": ""
+        },
+        {
+          "until": -110,
+          "snap": "s_xihan_b3a",
+          "overview": ""
+        },
+        {
+          "until": -109,
+          "snap": "s_xihan_b3b",
+          "overview": ""
+        },
+        {
+          "until": -108,
+          "snap": "s_xihan_b3",
+          "overview": ""
+        },
+        {
+          "until": -60,
+          "snap": "s_xihan_b",
+          "overview": ""
+        },
+        {
+          "until": 8,
+          "snap": "s_xihan_c",
+          "overview": ""
+        },
+        {
+          "until": 18,
+          "snap": "s_xihan_d",
+          "overview": ""
+        },
+        {
+          "until": 23,
+          "snap": "s_xihan_d2",
+          "overview": ""
+        },
+        {
+          "until": 25,
+          "snap": "s_xihan_e",
+          "overview": ""
+        }
+      ],
+      "fallbackSnap": "s_xihan"
+    },
+    {
+      "key": "donghan",
+      "title": "东汉",
+      "fromYear": 25,
+      "toYear": 220,
+      "phases": [
+        {
+          "until": 27,
+          "snap": "s_donghan_a0",
+          "overview": ""
+        },
+        {
+          "until": 36,
+          "snap": "s_donghan_a",
+          "overview": ""
+        },
+        {
+          "until": 43,
+          "snap": "s_donghan_b0",
+          "overview": ""
+        },
+        {
+          "until": 48,
+          "snap": "s_donghan_b",
+          "overview": ""
+        },
+        {
+          "until": 73,
+          "snap": "s_donghan_b2",
+          "overview": ""
+        },
+        {
+          "until": 91,
+          "snap": "s_donghan_c",
+          "overview": ""
+        },
+        {
+          "until": 107,
+          "snap": "s_donghan",
+          "overview": ""
+        },
+        {
+          "until": 123,
+          "snap": "s_donghan_107",
+          "overview": ""
+        },
+        {
+          "until": 189,
+          "snap": "s_donghan_123",
+          "overview": ""
+        },
+        {
+          "until": 196,
+          "snap": "s_donghan_d1",
+          "overview": ""
+        },
+        {
+          "until": 198,
+          "snap": "s_donghan_d2",
+          "overview": ""
+        },
+        {
+          "until": 200,
+          "snap": "s_donghan_198",
+          "overview": ""
+        },
+        {
+          "until": 208,
+          "snap": "s_donghan_d",
+          "overview": ""
+        },
+        {
+          "until": 211,
+          "snap": "s_donghan_e0",
+          "overview": ""
+        },
+        {
+          "until": 214,
+          "snap": "s_donghan_e1",
+          "overview": ""
+        },
+        {
+          "until": 215,
+          "snap": "s_donghan_e",
+          "overview": ""
+        },
+        {
+          "until": 219,
+          "snap": "s_donghan_e2",
+          "overview": ""
+        },
+        {
+          "until": 220,
+          "snap": "s_donghan_f",
+          "overview": ""
+        }
+      ],
+      "fallbackSnap": "s_donghan"
+    },
+    {
+      "key": "sanguo",
+      "title": "三国",
+      "fromYear": 220,
+      "toYear": 280,
+      "phases": [
+        {
+          "until": 221,
+          "snap": "s_sanguo_220",
+          "overview": ""
+        },
+        {
+          "until": 229,
+          "snap": "s_sanguo_221",
+          "overview": ""
+        },
+        {
+          "until": 238,
+          "snap": "s_sanguo_a",
+          "overview": ""
+        },
+        {
+          "until": 263,
+          "snap": "s_sanguo",
+          "overview": ""
+        },
+        {
+          "until": 265,
+          "snap": "s_sanguo_b",
+          "overview": ""
+        },
+        {
+          "until": 280,
+          "snap": "s_sanguo_c",
+          "overview": ""
+        }
+      ],
+      "fallbackSnap": "s_sanguo"
+    },
+    {
+      "key": "xijin",
+      "title": "西晋",
+      "fromYear": 280,
+      "toYear": 316,
+      "phases": [
+        {
+          "until": 304,
+          "snap": "s_xijin_a",
+          "overview": ""
+        },
+        {
+          "until": 306,
+          "snap": "s_xijin",
+          "overview": ""
+        },
+        {
+          "until": 311,
+          "snap": "s_xijin_a2",
+          "overview": ""
+        },
+        {
+          "until": 316,
+          "snap": "s_xijin_b",
+          "overview": ""
+        }
+      ],
+      "fallbackSnap": "s_xijin"
+    },
+    {
+      "key": "dongjin",
+      "title": "东晋十六国",
+      "fromYear": 317,
+      "toYear": 420,
+      "phases": [
+        {
+          "until": 319,
+          "snap": "s_dongjin_317",
+          "overview": ""
+        },
+        {
+          "until": 327,
+          "snap": "s_dongjin_a0",
+          "overview": ""
+        },
+        {
+          "until": 329,
+          "snap": "s_dongjin_327",
+          "overview": ""
+        },
+        {
+          "until": 347,
+          "snap": "s_dongjin_a",
+          "overview": ""
+        },
+        {
+          "until": 350,
+          "snap": "s_dongjin_a2",
+          "overview": ""
+        },
+        {
+          "until": 351,
+          "snap": "s_dongjin_350",
+          "overview": ""
+        },
+        {
+          "until": 352,
+          "snap": "s_dongjin_351",
+          "overview": ""
+        },
+        {
+          "until": 370,
+          "snap": "s_dongjin_b",
+          "overview": ""
+        },
+        {
+          "until": 373,
+          "snap": "s_dongjin_b2",
+          "overview": ""
+        },
+        {
+          "until": 376,
+          "snap": "s_dongjin_373",
+          "overview": ""
+        },
+        {
+          "until": 384,
+          "snap": "s_dongjin_c",
+          "overview": ""
+        },
+        {
+          "until": 385,
+          "snap": "s_dongjin_384",
+          "overview": ""
+        },
+        {
+          "until": 386,
+          "snap": "s_dongjin_385",
+          "overview": ""
+        },
+        {
+          "until": 394,
+          "snap": "s_dongjin_d0",
+          "overview": ""
+        },
+        {
+          "until": 397,
+          "snap": "s_dongjin_394",
+          "overview": ""
+        },
+        {
+          "until": 398,
+          "snap": "s_dongjin_397",
+          "overview": ""
+        },
+        {
+          "until": 399,
+          "snap": "s_dongjin_d1",
+          "overview": ""
+        },
+        {
+          "until": 404,
+          "snap": "s_dongjin_399",
+          "overview": ""
+        },
+        {
+          "until": 407,
+          "snap": "s_dongjin_404",
+          "overview": ""
+        },
+        {
+          "until": 410,
+          "snap": "s_dongjin_d",
+          "overview": ""
+        },
+        {
+          "until": 413,
+          "snap": "s_dongjin_410",
+          "overview": ""
+        },
+        {
+          "until": 417,
+          "snap": "s_dongjin_e",
+          "overview": ""
+        },
+        {
+          "until": 420,
+          "snap": "s_dongjin_f",
+          "overview": ""
+        }
+      ],
+      "fallbackSnap": "s_dongjin"
+    },
+    {
+      "key": "nanbei",
+      "title": "南北朝",
+      "fromYear": 420,
+      "toYear": 581,
+      "phases": [
+        {
+          "until": 427,
+          "snap": "s_nanbei_0",
+          "overview": ""
+        },
+        {
+          "until": 431,
+          "snap": "s_nanbei_427",
+          "overview": ""
+        },
+        {
+          "until": 436,
+          "snap": "s_nanbei_0b",
+          "overview": ""
+        },
+        {
+          "until": 439,
+          "snap": "s_nanbei_0c",
+          "overview": ""
+        },
+        {
+          "until": 469,
+          "snap": "s_nanbei_a",
+          "overview": ""
+        },
+        {
+          "until": 479,
+          "snap": "s_nanbei_a2",
+          "overview": ""
+        },
+        {
+          "until": 502,
+          "snap": "s_nanbei_b",
+          "overview": ""
+        },
+        {
+          "until": 534,
+          "snap": "s_nanbei_c",
+          "overview": ""
+        },
+        {
+          "until": 550,
+          "snap": "s_nanbei_d",
+          "overview": ""
+        },
+        {
+          "until": 553,
+          "snap": "s_nanbei_d1",
+          "overview": ""
+        },
+        {
+          "until": 554,
+          "snap": "s_nanbei_d2",
+          "overview": ""
+        },
+        {
+          "until": 557,
+          "snap": "s_nanbei_d3",
+          "overview": ""
+        },
+        {
+          "until": 573,
+          "snap": "s_nanbei_e",
+          "overview": ""
+        },
+        {
+          "until": 577,
+          "snap": "s_nanbei_e2",
+          "overview": ""
+        },
+        {
+          "until": 581,
+          "snap": "s_nanbei_f",
+          "overview": ""
+        }
+      ],
+      "fallbackSnap": "s_nanbei"
+    },
+    {
+      "key": "sui",
+      "title": "隋",
+      "fromYear": 581,
+      "toYear": 618,
+      "phases": [
+        {
+          "until": 587,
+          "snap": "s_sui_a",
+          "overview": ""
+        },
+        {
+          "until": 589,
+          "snap": "s_sui_a2",
+          "overview": ""
+        },
+        {
+          "until": 609,
+          "snap": "s_sui",
+          "overview": ""
+        },
+        {
+          "until": 617,
+          "snap": "s_sui_c",
+          "overview": ""
+        },
+        {
+          "until": 618,
+          "snap": "s_sui_d",
+          "overview": ""
+        }
+      ],
+      "fallbackSnap": "s_sui"
+    },
+    {
+      "key": "tang",
+      "title": "唐",
+      "fromYear": 618,
+      "toYear": 907,
+      "phases": [
+        {
+          "until": 621,
+          "snap": "s_tang_0",
+          "overview": ""
+        },
+        {
+          "until": 624,
+          "snap": "s_tang_0b",
+          "overview": ""
+        },
+        {
+          "until": 630,
+          "snap": "s_tang_a0",
+          "overview": ""
+        },
+        {
+          "until": 635,
+          "snap": "s_tang_a1",
+          "overview": ""
+        },
+        {
+          "until": 640,
+          "snap": "s_tang_a1b",
+          "overview": ""
+        },
+        {
+          "until": 648,
+          "snap": "s_tang_a2",
+          "overview": ""
+        },
+        {
+          "until": 657,
+          "snap": "s_tang_a2b",
+          "overview": ""
+        },
+        {
+          "until": 663,
+          "snap": "s_tang_a3",
+          "overview": ""
+        },
+        {
+          "until": 668,
+          "snap": "s_tang_a3b",
+          "overview": ""
+        },
+        {
+          "until": 670,
+          "snap": "s_tang_a4",
+          "overview": ""
+        },
+        {
+          "until": 676,
+          "snap": "s_tang_a4b",
+          "overview": ""
+        },
+        {
+          "until": 679,
+          "snap": "s_tang_a6",
+          "overview": ""
+        },
+        {
+          "until": 686,
+          "snap": "s_tang_a",
+          "overview": ""
+        },
+        {
+          "until": 690,
+          "snap": "s_tang_a7",
+          "overview": ""
+        },
+        {
+          "until": 692,
+          "snap": "s_tang_wz0",
+          "overview": ""
+        },
+        {
+          "until": 698,
+          "snap": "s_tang_wz1",
+          "overview": ""
+        },
+        {
+          "until": 702,
+          "snap": "s_tang_wz1b",
+          "overview": ""
+        },
+        {
+          "until": 705,
+          "snap": "s_tang_wz2",
+          "overview": ""
+        },
+        {
+          "until": 713,
+          "snap": "s_tang_a5z",
+          "overview": ""
+        },
+        {
+          "until": 726,
+          "snap": "s_tang_a5y",
+          "overview": ""
+        },
+        {
+          "until": 738,
+          "snap": "s_tang_726",
+          "overview": ""
+        },
+        {
+          "until": 755,
+          "snap": "s_tang_a5",
+          "overview": ""
+        },
+        {
+          "until": 757,
+          "snap": "s_tang_b0a",
+          "overview": ""
+        },
+        {
+          "until": 763,
+          "snap": "s_tang_b0b",
+          "overview": ""
+        },
+        {
+          "until": 764,
+          "snap": "s_tang_b0",
+          "overview": ""
+        },
+        {
+          "until": 790,
+          "snap": "s_tang_b1",
+          "overview": ""
+        },
+        {
+          "until": 840,
+          "snap": "s_tang_b",
+          "overview": ""
+        },
+        {
+          "until": 848,
+          "snap": "s_tang_840",
+          "overview": ""
+        },
+        {
+          "until": 881,
+          "snap": "s_tang_c",
+          "overview": ""
+        },
+        {
+          "until": 885,
+          "snap": "s_tang_d1",
+          "overview": ""
+        },
+        {
+          "until": 907,
+          "snap": "s_tang_d2",
+          "overview": ""
+        }
+      ],
+      "fallbackSnap": "s_tang"
+    },
+    {
+      "key": "wudai",
+      "title": "五代十国",
+      "fromYear": 907,
+      "toYear": 960,
+      "phases": [
+        {
+          "until": 923,
+          "snap": "s_wudai_a",
+          "overview": ""
+        },
+        {
+          "until": 925,
+          "snap": "s_wudai_b1",
+          "overview": ""
+        },
+        {
+          "until": 934,
+          "snap": "s_wudai_b",
+          "overview": ""
+        },
+        {
+          "until": 936,
+          "snap": "s_wudai_b2",
+          "overview": ""
+        },
+        {
+          "until": 937,
+          "snap": "s_wudai_c0",
+          "overview": ""
+        },
+        {
+          "until": 945,
+          "snap": "s_wudai_c",
+          "overview": ""
+        },
+        {
+          "until": 947,
+          "snap": "s_wudai_c2",
+          "overview": ""
+        },
+        {
+          "until": 951,
+          "snap": "s_wudai_d",
+          "overview": ""
+        },
+        {
+          "until": 955,
+          "snap": "s_wudai_e",
+          "overview": ""
+        },
+        {
+          "until": 958,
+          "snap": "s_wudai_955",
+          "overview": ""
+        },
+        {
+          "until": 959,
+          "snap": "s_wudai_e1",
+          "overview": ""
+        },
+        {
+          "until": 960,
+          "snap": "s_wudai_e2",
+          "overview": ""
+        }
+      ],
+      "fallbackSnap": "s_wudai"
+    },
+    {
+      "key": "beisong",
+      "title": "北宋",
+      "fromYear": 960,
+      "toYear": 1127,
+      "phases": [
+        {
+          "until": 963,
+          "snap": "s_beisong_a0",
+          "overview": "960 — 963 · 陈桥兵变立宋与杯酒释兵权：十国与北汉割据尚存"
+        },
+        {
+          "until": 965,
+          "snap": "s_beisong_a",
+          "overview": "963 — 965 · 假道灭虢平荆湖：荆南、武平并入北宋"
+        },
+        {
+          "until": 971,
+          "snap": "s_beisong_a2",
+          "overview": "965 — 971 · 王全斌平蜀：后蜀灭亡，巴蜀并入北宋"
+        },
+        {
+          "until": 975,
+          "snap": "s_beisong_a3",
+          "overview": "971 — 975 · 潘美平定南汉：两广岭南并入北宋"
+        },
+        {
+          "until": 978,
+          "snap": "s_beisong_a4",
+          "overview": "975 — 978 · 曹彬攻克金陵灭南唐：江南、江西、闽北入宋"
+        },
+        {
+          "until": 979,
+          "snap": "s_beisong_a5",
+          "overview": "978 — 979 · 钱俶与陈洪进纳土归宋：江南一统，唯余河东北汉"
+        },
+        {
+          "until": 1038,
+          "snap": "s_beisong_b0",
+          "overview": "979 — 1038 · 高梁河与雍熙北伐、1002 李继迁陷灵州与 1004 澶渊之盟"
+        },
+        {
+          "until": 1072,
+          "snap": "s_beisong_b",
+          "overview": "1038 — 1072 · 元昊建西夏、宋夏三川口与好水川之战及庆历和议：宋辽夏三足鼎立"
+        },
+        {
+          "until": 1104,
+          "snap": "s_beisong_b1",
+          "overview": "1072 — 1104 · 王安石变法与王韶熙河开边：收复熙河洮岷兰，新置熙河路"
+        },
+        {
+          "until": 1115,
+          "snap": "s_beisong_b2",
+          "overview": "1104 — 1115 · 崇宁河湟开边：王厚、童贯收复青唐吐蕃，置西宁州、廓州"
+        },
+        {
+          "until": 1125,
+          "snap": "s_beisong_c",
+          "overview": "1115 — 1125 · 阿骨打建金与海上之盟：金军席卷辽土，北宋宣和伐辽"
+        },
+        {
+          "until": 1127,
+          "snap": "s_beisong_d",
+          "overview": "1125 — 1127 · 金灭辽、耶律大石西征建西辽与靖康之变：金军两度南下围汴京"
+        }
+      ],
+      "fallbackSnap": "s_beisong"
+    },
+    {
+      "key": "nansong",
+      "title": "南宋",
+      "fromYear": 1127,
+      "toYear": 1279,
+      "phases": [
+        {
+          "until": 1131,
+          "snap": "s_nansong_1127",
+          "overview": "1127 — 1130 · 康王赵构南渡、韩世忠黄天荡阻金，富平之战前南宋仍据关中陕西与襄阳六郡"
+        },
+        {
+          "until": 1134,
+          "snap": "s_nansong_1130",
+          "overview": "1131 — 1134 · 富平失关中、金立伪齐据中原及襄阳六郡，吴玠和尚原力保巴蜀"
+        },
+        {
+          "until": 1141,
+          "snap": "s_nansong_a0",
+          "overview": "1134 — 1141 · 岳飞收复襄阳六郡并北伐郾城、颍昌，宋金前线北推至唐邓商州一线"
+        },
+        {
+          "until": 1206,
+          "snap": "s_nansong_a",
+          "overview": "1141 — 1206 · 绍兴和议划淮河—大散关为界、1153 金迁都中都与隆兴和议南北对峙"
+        },
+        {
+          "until": 1215,
+          "snap": "s_nansong_b0",
+          "overview": "1206 — 1215 · 铁木真统一蒙古建大蒙古国、韩侂胄开禧北伐与嘉定和议"
+        },
+        {
+          "until": 1227,
+          "snap": "s_nansong_c",
+          "overview": "1215 — 1227 · 蒙古攻陷金中都、金宣宗南迁汴京与成吉思汗西征灭西辽"
+        },
+        {
+          "until": 1234,
+          "snap": "s_nansong_d",
+          "overview": "1227 — 1234 · 蒙古灭西夏、三峰山之战与宋蒙联军蔡州灭金：金亡于蔡州"
+        },
+        {
+          "until": 1247,
+          "snap": "s_nansong_e0",
+          "overview": "1234 — 1247 · 端平入洛、1235 宋蒙全面战争爆发，吐蕃诸部尚未归附"
+        },
+        {
+          "until": 1253,
+          "snap": "s_nansong_e",
+          "overview": "1247 — 1253 · 凉州会盟吐蕃正式归附大蒙古国，宋蒙川陕荆襄拉锯"
+        },
+        {
+          "until": 1259,
+          "snap": "s_nansong_b",
+          "overview": "1253 — 1259 · 忽必烈灭大理与蒙哥汗三路攻宋"
+        },
+        {
+          "until": 1271,
+          "snap": "s_nansong_1259",
+          "overview": "1259 — 1271 · 1259 钓鱼城蒙哥战死、蒙古据川西北与 1264 设总制院"
+        },
+        {
+          "until": 1276,
+          "snap": "s_nansong_f",
+          "overview": "1271 — 1276 · 忽必烈建国号大元、1273 襄阳陷落与伯颜渡江逼近临安"
+        },
+        {
+          "until": 1279,
+          "snap": "s_nansong_g",
+          "overview": "1276 — 1279 · 文天祥陆秀夫张世杰拥二王闽粤抗元与 1279 崖山海战南宋覆亡"
+        }
+      ],
+      "fallbackSnap": "s_nansong"
+    },
+    {
+      "key": "yuan",
+      "title": "元",
+      "fromYear": 1279,
+      "toYear": 1368,
+      "phases": [
+        {
+          "until": 1288,
+          "snap": "s_yuan_a",
+          "overview": "1279 — 1287 · 崖山灭宋统一全国、置北庭都护府与征东行省，设总制院辖吐蕃"
+        },
+        {
+          "until": 1335,
+          "snap": "s_yuan",
+          "overview": "1288 — 1334 · 改总制院为宣政院、置和林（岭北）行省：中书省与诸行省大一统盛世"
+        },
+        {
+          "until": 1351,
+          "snap": "s_yuan_1335",
+          "overview": "1335 — 1350 · 元朝后期：伊利汗国解体、日本入南北朝，权臣更迭、黄河屡决，脱脱更化"
+        },
+        {
+          "until": 1356,
+          "snap": "s_yuan_1351",
+          "overview": "1351 — 1355 · 红巾初起：刘福通颍州举义，徐寿辉建天完，张士诚据高邮、方国珍据浙东"
+        },
+        {
+          "until": 1363,
+          "snap": "s_yuan_b",
+          "overview": "1356 — 1362 · 群雄逐鹿：朱元璋克集庆、张士诚据平江，龙凤大宋、陈友谅、明玉珍、方国珍割据"
+        },
+        {
+          "until": 1367,
+          "snap": "s_yuan_c",
+          "overview": "1363 — 1366 · 鄱阳湖决战后朱元璋灭陈友谅：张士诚、方国珍据江浙，陈友定据福建、梁王守云南"
+        },
+        {
+          "until": 1368,
+          "snap": "s_yuan_1367",
+          "overview": "1367 — 1368 · 朱元璋灭张士诚、降方国珍后誓师北伐：陈友定据福建、明升据蜀、梁王守云南"
+        }
+      ],
+      "fallbackSnap": "s_yuan"
+    },
+    {
+      "key": "ming",
+      "title": "明",
+      "fromYear": 1368,
+      "toYear": 1644,
+      "phases": [
+        {
+          "until": 1369,
+          "snap": "s_ming_0a",
+          "overview": ""
+        },
+        {
+          "until": 1371,
+          "snap": "s_ming_0b",
+          "overview": ""
+        },
+        {
+          "until": 1382,
+          "snap": "s_ming_0c",
+          "overview": ""
+        },
+        {
+          "until": 1388,
+          "snap": "s_ming_0d",
+          "overview": ""
+        },
+        {
+          "until": 1407,
+          "snap": "s_ming_a0",
+          "overview": ""
+        },
+        {
+          "until": 1409,
+          "snap": "s_ming_a",
+          "overview": ""
+        },
+        {
+          "until": 1427,
+          "snap": "s_ming_1409",
+          "overview": ""
+        },
+        {
+          "until": 1449,
+          "snap": "s_ming_a2",
+          "overview": ""
+        },
+        {
+          "until": 1513,
+          "snap": "s_ming_b0",
+          "overview": ""
+        },
+        {
+          "until": 1616,
+          "snap": "s_ming_b",
+          "overview": ""
+        },
+        {
+          "until": 1621,
+          "snap": "s_ming_1616",
+          "overview": ""
+        },
+        {
+          "until": 1636,
+          "snap": "s_ming_c0",
+          "overview": ""
+        },
+        {
+          "until": 1643,
+          "snap": "s_ming_c",
+          "overview": ""
+        },
+        {
+          "until": 1644,
+          "snap": "s_ming_c2",
+          "overview": ""
+        }
+      ],
+      "fallbackSnap": "s_ming"
+    },
+    {
+      "key": "qing",
+      "title": "清",
+      "fromYear": 1644,
+      "toYear": 1912,
+      "phases": [
+        {
+          "until": 1645,
+          "snap": "s_qing_a00",
+          "overview": ""
+        },
+        {
+          "until": 1652,
+          "snap": "s_qing_a0",
+          "overview": ""
+        },
+        {
+          "until": 1661,
+          "snap": "s_qing_1652",
+          "overview": ""
+        },
+        {
+          "until": 1662,
+          "snap": "s_qing_a0b",
+          "overview": ""
+        },
+        {
+          "until": 1673,
+          "snap": "s_qing_a1",
+          "overview": ""
+        },
+        {
+          "until": 1681,
+          "snap": "s_qing_a",
+          "overview": ""
+        },
+        {
+          "until": 1683,
+          "snap": "s_qing_a2",
+          "overview": ""
+        },
+        {
+          "until": 1691,
+          "snap": "s_qing_b1",
+          "overview": ""
+        },
+        {
+          "until": 1720,
+          "snap": "s_qing_b",
+          "overview": ""
+        },
+        {
+          "until": 1755,
+          "snap": "s_qing_c",
+          "overview": ""
+        },
+        {
+          "until": 1759,
+          "snap": "s_qing_1755",
+          "overview": ""
+        },
+        {
+          "until": 1796,
+          "snap": "s_qing_d",
+          "overview": ""
+        },
+        {
+          "until": 1853,
+          "snap": "s_qing_e",
+          "overview": ""
+        },
+        {
+          "until": 1858,
+          "snap": "s_qing_e2",
+          "overview": ""
+        },
+        {
+          "until": 1860,
+          "snap": "s_qing_e3",
+          "overview": ""
+        },
+        {
+          "until": 1864,
+          "snap": "s_qing_e4",
+          "overview": ""
+        },
+        {
+          "until": 1876,
+          "snap": "s_qing_f0",
+          "overview": ""
+        },
+        {
+          "until": 1881,
+          "snap": "s_qing_1876",
+          "overview": ""
+        },
+        {
+          "until": 1895,
+          "snap": "s_qing_f",
+          "overview": ""
+        },
+        {
+          "until": 1898,
+          "snap": "s_qing_g0",
+          "overview": ""
+        },
+        {
+          "until": 1912,
+          "snap": "s_qing_g",
+          "overview": ""
+        }
+      ],
+      "fallbackSnap": "s_qing"
+    },
+    {
+      "key": "roc",
+      "title": "中华民国",
+      "fromYear": 1912,
+      "toYear": 1949,
+      "phases": [
+        {
+          "until": 1916,
+          "snap": "s_roc_a0",
+          "overview": ""
+        },
+        {
+          "until": 1920,
+          "snap": "s_roc_w1",
+          "overview": ""
+        },
+        {
+          "until": 1924,
+          "snap": "s_roc_w2",
+          "overview": ""
+        },
+        {
+          "until": 1926,
+          "snap": "s_roc_w3",
+          "overview": ""
+        },
+        {
+          "until": 1927,
+          "snap": "s_roc_w3b",
+          "overview": ""
+        },
+        {
+          "until": 1928,
+          "snap": "s_roc_w4",
+          "overview": ""
+        },
+        {
+          "until": 1931,
+          "snap": "s_roc_a",
+          "overview": ""
+        },
+        {
+          "until": 1932,
+          "snap": "s_roc_b0",
+          "overview": ""
+        },
+        {
+          "until": 1938,
+          "snap": "s_roc",
+          "overview": ""
+        },
+        {
+          "until": 1945,
+          "snap": "s_roc_1938",
+          "overview": ""
+        },
+        {
+          "until": 1946,
+          "snap": "s_roc_c",
+          "overview": ""
+        },
+        {
+          "until": 1949,
+          "snap": "s_roc_d",
+          "overview": ""
+        }
+      ],
+      "fallbackSnap": "s_roc"
+    },
+    {
+      "key": "prc",
+      "title": "中华人民共和国",
+      "fromYear": 1949,
+      "toYear": 2027,
+      "phases": [],
+      "fallbackSnap": "s_prc"
+    }
+  ]
+}

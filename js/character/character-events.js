@@ -31,6 +31,27 @@ window.CharacterEvents = (function() {
     document.getElementById('event-meta').textContent =
       `${MainTimeline.formatYear(currentEvent.year)} · ${currentEvent.location || ''}`;
 
+    const importedSource = document.getElementById('event-source');
+    if (importedSource) {
+      const isImported = currentEvent._imported === true && currentEvent.source?.url;
+      importedSource.style.display = isImported ? 'flex' : 'none';
+      if (isImported) {
+        importedSource.innerHTML = '';
+        const note = document.createElement('span');
+        note.className = 'event-source-note';
+        note.textContent = currentEvent.source.type === 'journey'
+          ? '第三人称行迹记述 · 江山时序'
+          : '第三人称史料/大事记 · 江山时序';
+        const link = document.createElement('a');
+        link.href = currentEvent.source.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = '查看来源 ↗';
+        importedSource.appendChild(note);
+        importedSource.appendChild(link);
+      }
+    }
+
     // 渲染图片（如果有）
     renderImages(currentEvent);
 

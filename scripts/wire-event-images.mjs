@@ -40,31 +40,70 @@ const characters = JSON.parse(match[1]);
 
 let totalWired = 0;
 
+// 少数图片生成时的命名序号与人物标题序号不一致，按实际画面内容显式纠正。
+// key = "slug/文件名"，value = events 数组下标（0=身世，1=首次亮相 …）
+const CONTENT_INDEX_OVERRIDE = {
+  // 刘邦：event3 是垓下合围（巅峰 idx3），event4 是未央落幕（idx4）
+  'liubang/event3_liubang.jpg': 3,
+  'liubang/event4_liubang.jpg': 4,
+  // 韩信：event1 登坛拜将、event2 萧何月下追信，都属首次亮相 idx1；
+  //       event3 井陉背水 → 成名 idx2；event4 钟室之祸 → 落幕 idx4
+  'hanxin/event1_hanxin.jpg': 1,
+  'hanxin/event2_hanxin.jpg': 1,
+  'hanxin/event3_hanxin.jpg': 2,
+  'hanxin/event4_hanxin.jpg': 4,
+  // 张良：event2 圯上受书 → 首次亮相 idx1；event3 鸿门 → 成名 idx2；event4 赤松子游 → 落幕 idx4
+  'zhangliang/event2_zhangliang.jpg': 1,
+  'zhangliang/event3_zhangliang.jpg': 2,
+  'zhangliang/event4_zhangliang.jpg': 4,
+  // 萧何：event1 独收图籍 → 首次亮相 idx1；event2 月下追信 → 成名 idx2；
+  //       event3 留守关中 → 巅峰 idx3；event4 自污 → 落幕 idx4
+  'xiaohe/event1_xiaohe.jpg': 1,
+  'xiaohe/event2_xiaohe.jpg': 2,
+  'xiaohe/event3_xiaohe.jpg': 3,
+  'xiaohe/event4_xiaohe.jpg': 4,
+  // 范增：event4 是疽发背死/离营（落幕 idx4）
+  'fanzeng/event4_fanzeng.jpg': 4,
+  // 曹操：event4 是汴水/南阳中箭（首次亮相 idx1），与 event2 陈留起兵同属一个事件
+  'caocao/event4_caocao.jpg': 1,
+};
+
 characters.forEach(c => {
   const slug = nameToSlug[c.name] || c.id;
   const dir = path.join(ROOT, 'images/portraits', slug);
   if (!fs.existsSync(dir)) return;
 
-  c.events.forEach((evt, idx) => {
-    if (idx === 0) return;  // 肖像已经 wire 过了
-    // 找 event{idx}_*.jpg
-    const files = fs.readdirSync(dir).filter(f => f.startsWith(`event${idx}_`) && f.endsWith('.jpg'));
-    // 挑最大的那个（一般就是最新生成的）
-    let best = null, bestSize = 0;
-    for (const f of files) {
-      const st = fs.statSync(path.join(dir, f));
-      if (st.size > bestSize && st.size > 50000) {
-        best = f;
-        bestSize = st.size;
-      }
-    }
-    if (best) {
-      // 清空旧的 images，用新的
-      evt.images = [{ url: `images/portraits/${slug}/${best}`, caption: evt.title }];
+  // 清掉 idx>0 的旧事件图（parse 后本来就是空，重复运行时避免残留错误映射）；
+  // idx0 保留 wire-local-images 已设置的肖像。
+  c.events.forEach((evt, idx) => { if (idx > 0) evt.images = []; });
+
+  const files = fs.readdirSync(dir)
+    .filter(f => /^event\d+_.+\.jpg$/i.test(f))
+    .sort();
+
+  for (const f of files) {
+    const st = fs.statSync(path.join(dir, f));
+    if (st.size <= 50000) continue;
+
+    const m = f.match(/^event(\d+)_/i);
+    const fileNum = parseInt(m[1], 10);
+    const key = `${slug}/${f}`;
+    // 默认 eventN 对应标题中文序号 N → events[N-1]；显式映射优先
+    const targetIdx = Object.prototype.hasOwnProperty.call(CONTENT_INDEX_OVERRIDE, key)
+      ? CONTENT_INDEX_OVERRIDE[key]
+      : fileNum - 1;
+
+    const evt = c.events[targetIdx];
+    if (!evt) continue;
+
+    const url = `images/portraits/${slug}/${f}`;
+    evt.images = evt.images || [];
+    if (!evt.images.some(img => img.url === url)) {
+      evt.images.push({ url, caption: evt.title });
       totalWired++;
-      console.log(`  WIRE ${c.name} evt${idx} → ${slug}/${best} (${Math.round(bestSize/1024)}KB)`);
+      console.log(`  WIRE ${c.name} events[${targetIdx}] ${(evt.title||'').slice(0,12)} → ${f}`);
     }
-  });
+  }
 });
 
 // 写回

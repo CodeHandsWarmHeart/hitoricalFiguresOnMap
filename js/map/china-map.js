@@ -13,6 +13,15 @@ window.ChinaMap = (function() {
   let chart = null;
   const currentMapName = 'china';
   const listeners = { provinceClick: [] };
+  let historyRequestSeq = 0;
+  let currentHistorySnap = null;
+  let currentHistoryRoute = null;
+  let currentHistoryGeo = null;
+  let chinaGeoJson = null;
+  let currentDynasty = null;
+  let historyWarned = false;
+  const registeredHistoryMaps = new Set();
+  const MAP_CENTER = [104.2, 35.4];
 
   function on(event, cb) {
     if (listeners[event]) listeners[event].push(cb);
@@ -77,8 +86,9 @@ window.ChinaMap = (function() {
   async function init() {
     try {
       const resp = await fetch('js/data/china.json');
-      const geoJson = await resp.json();
-      echarts.registerMap(currentMapName, geoJson);
+      if (!resp.ok) throw new Error(`加载 china.json 失败：HTTP ${resp.status}`);
+      chinaGeoJson = await resp.json();
+      echarts.registerMap(currentMapName, chinaGeoJson);
     } catch (err) {
       console.error('加载 china.json 失败：', err);
       throw err;
@@ -88,13 +98,25 @@ window.ChinaMap = (function() {
     chart = echarts.init(dom);
     window.addEventListener('resize', () => chart.resize());
 
-    // 点击省份事件
+    // 现代省份系列负责点击；若点到历史要素/geo，则用经纬度反查现代省份。
     chart.on('click', (params) => {
-      // seriesType === 'map' 才是省份区域点击
-      if (params.seriesType === 'map' && params.name) {
+      const isMapSeries = params.seriesType === 'map';
+      const isGeo = params.componentType === 'geo';
+      if (!isMapSeries && !isGeo) return;
+      if (params.seriesName === 'mainMap' && params.name && !params.name.startsWith('__js_')) {
         emit('provinceClick', params.name);
+        return;
       }
+      let coord = validCoord(params.value) ? params.value : null;
+      const offsetX = params.event?.offsetX ?? params.event?.zrX;
+      const offsetY = params.event?.offsetY ?? params.event?.zrY;
+      if (!coord && Number.isFinite(offsetX) && Number.isFinite(offsetY)) {
+        try { coord = chart.convertFromPixel({ geoIndex: 0 }, [offsetX, offsetY]); } catch { /* 非地理区域 */ }
+      }
+      const province = findProvinceAtCoord(coord);
+      if (province) emit('provinceClick', province);
     });
+
 
     // 基础样式的 geo（无 map 数据）
     const option = {
@@ -105,7 +127,8 @@ window.ChinaMap = (function() {
         map: currentMapName,
         roam: true,
         zoom: 1.2,
-        scaleLimit: { min: 0.8, max: 5 },
+        center: MAP_CENTER,
+        scaleLimit: { min: 0.8, max: 8 },
         label: { show: false },
         itemStyle: {
           areaColor: '#ffffff',
@@ -122,12 +145,226 @@ window.ChinaMap = (function() {
   /**
    * 根据年份更新地图（朝代版图 + 首都小红点 + 金色存活小点）
    */
-  function updateByYear(year) {
+  function updateByYear(year, preserveCharacterSelection = false) {
     if (!chart) return;
     const dynasty = HISTORY_DATA.getDynastyByYear(year);
+    currentDynasty = dynasty;
     updateDynastyInfo(dynasty);
     updateMapRegions(dynasty);
-    updateAliveGoldDots(year, true);   // ⭐ 显示存活人物金色小点（时间轴模式）
+    updateAliveGoldDots(year, !preserveCharacterSelection);
+    updateHistoryForYear(year);
+  }
+
+  async function updateHistoryForYear(year) {
+    if (!window.HistoricalAtlas) return;
+    const requestId = ++historyRequestSeq;
+    let route = null;
+    try {
+      route = await HistoricalAtlas.resolveYear(year);
+    } catch (err) {
+      if (!historyWarned) {
+        console.warn('历史疆域索引加载失败，继续使用现有省份版图：', err.message);
+        historyWarned = true;
+      }
+      if (requestId === historyRequestSeq) clearHistoryLayer();
+      return;
+    }
+    if (requestId !== historyRequestSeq || MainTimeline.getYear() !== year) return;
+    if (!route) {
+      clearHistoryLayer();
+      return;
+    }
+    if (currentHistoryRoute?.snap === route.snap && currentHistoryGeo) {
+      updateHistoryCaption(route);
+      return;
+    }
+    try {
+      const geo = await HistoricalAtlas.loadSnapshot(route.snap);
+      if (requestId !== historyRequestSeq || MainTimeline.getYear() !== year) return;
+      currentHistoryRoute = route;
+      currentHistoryGeo = geo;
+      renderHistoryLayer();
+      HistoricalAtlas.prefetchAround(year);
+    } catch (err) {
+      if (requestId !== historyRequestSeq) return;
+      console.warn(`历史快照 ${route.snap} 加载失败，已回退到省份版图：`, err.message);
+      clearHistoryLayer();
+    }
+  }
+
+  function historyColor(feature) {
+    const role = feature.properties?.role;
+    const tint = feature.properties?.tint || '#8a8175';
+    // 统一降低饱和度与不透明度，避免历史色块压过人物。
+    if (role === 'rival') return hexToRgba(tint, 0.20);
+    if (role === 'secondary') return hexToRgba(tint, 0.16);
+    if (role === 'protectorate') return hexToRgba(tint, 0.13);
+    return hexToRgba(tint, 0.24);
+  }
+
+  function hexToRgba(hex, alpha) {
+    const raw = String(hex || '').replace('#', '');
+    if (!/^[0-9a-f]{6}$/i.test(raw)) return `rgba(120,112,100,${alpha})`;
+    // 向白色混合，得到低饱和的淡色。
+    const channels = [0, 2, 4].map(i => parseInt(raw.slice(i, i + 2), 16));
+    const mixed = channels.map(v => Math.round(v * 0.72 + 255 * 0.28));
+    return `rgba(${mixed.join(',')},${alpha})`;
+  }
+
+  function historyFeatureName(index) {
+    return `__js_history_${currentHistoryRoute.snap}_${index}`;
+  }
+
+  function historySeriesData() {
+    if (!currentHistoryGeo || !currentHistoryRoute) return [];
+    return currentHistoryGeo.features.map((feature, index) => ({
+      name: historyFeatureName(index),
+      itemStyle: {
+        areaColor: historyColor(feature),
+        borderColor: 'rgba(92,82,68,0.62)',
+        borderWidth: 0.65,
+      },
+    }));
+  }
+
+  function renderHistoryLayer() {
+    if (!chart || !chinaGeoJson || !currentHistoryGeo) return;
+    const snap = currentHistoryRoute.snap;
+    const mapName = `china_history_${snap}`;
+    const features = currentHistoryGeo.features.map((feature, index) => {
+      const internalName = `__js_history_${snap}_${index}`;
+      return {
+        ...feature,
+        properties: {
+          ...(feature.properties || {}),
+          name: internalName,
+          historyTitle: feature.properties?.title || '',
+        },
+      };
+    });
+    if (!registeredHistoryMaps.has(mapName)) {
+      echarts.registerMap(mapName, {
+        type: 'FeatureCollection',
+        features: [...chinaGeoJson.features, ...features],
+      });
+      registeredHistoryMaps.add(mapName);
+    }
+    const regions = features.map(f => ({
+      name: f.properties.name,
+      itemStyle: {
+        areaColor: historyColor(f),
+        borderColor: 'rgba(92,82,68,0.62)',
+        borderWidth: 0.65,
+      },
+    }));
+    const view = chart.getOption().geo?.[0] || {};
+    chart.setOption({
+      geo: {
+        map: mapName,
+        center: view.center,
+        zoom: view.zoom,
+        regions,
+      },
+    });
+    updateMapRegions(currentDynasty);
+    renderHistoryLabels(features);
+    updateHistoryCaption(currentHistoryRoute);
+  }
+
+  function renderHistoryLabels(features) {
+    const labels = [];
+    for (const f of features) {
+      const p = f.properties || {};
+      if (!['main', 'rival'].includes(p.role) || !validCoord(p.anchor)) continue;
+      if (p.role === 'rival' && labels.length > 5) continue;
+      labels.push({
+        name: p.historyTitle,
+        value: [...p.anchor, 1],
+        label: {
+          show: true,
+          formatter: p.historyTitle,
+          color: '#625b51',
+          fontSize: 10,
+        },
+      });
+    }
+    updateNamedSeries({
+      name: 'historyLabels',
+      type: 'scatter',
+      coordinateSystem: 'geo',
+      z: 3,
+      silent: true,
+      data: labels.map(d => ({ ...d, symbolSize: 0 })),
+      itemStyle: { opacity: 0 },
+      tooltip: { show: false },
+    });
+  }
+
+  function clearHistoryLayer() {
+    currentHistorySnap = null;
+    if (!currentHistoryRoute && !currentHistoryGeo) return;
+    currentHistoryRoute = null;
+    currentHistoryGeo = null;
+    const view = chart?.getOption().geo?.[0] || {};
+    if (chart) {
+      chart.setOption({
+        geo: {
+          map: currentMapName,
+          center: view.center,
+          zoom: view.zoom,
+            regions: [],
+        },
+      });
+      removeNamedSeries(['historyLabels']);
+      updateMapRegions(currentDynasty);
+    }
+    const caption = document.getElementById('history-map-caption');
+    if (caption) caption.classList.remove('visible');
+  }
+
+  function updateHistoryCaption(route) {
+    let caption = document.getElementById('history-map-caption');
+    if (!caption) {
+      caption = document.createElement('div');
+      caption.id = 'history-map-caption';
+      caption.className = 'history-map-caption';
+      document.getElementById('map-area')?.appendChild(caption);
+    }
+    const detail = currentHistoryGeo?.caption || currentHistoryGeo?.note || route.overview || '历史政权示意疆域';
+    caption.textContent = `${route.dynastyTitle} · ${detail}（非精确边界）`;
+    caption.title = '数据：江山时序 Jiangshan Atlas（GPL-3.0），不含 CHGIS 府级边界';
+    caption.classList.add('visible');
+  }
+
+  function validCoord(coord) {
+    return Array.isArray(coord) && Number.isFinite(Number(coord[0])) && Number.isFinite(Number(coord[1]));
+  }
+
+  function pointInRing(x, y, ring) {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const xi = ring[i][0], yi = ring[i][1];
+      const xj = ring[j][0], yj = ring[j][1];
+      const intersects = ((yi > y) !== (yj > y)) &&
+        (x < (xj - xi) * (y - yi) / ((yj - yi) || Number.EPSILON) + xi);
+      if (intersects) inside = !inside;
+    }
+    return inside;
+  }
+
+  function pointInGeometry(geometry, x, y) {
+    if (!geometry) return false;
+    const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates || [];
+    return polygons.some(polygon => polygon?.[0] && pointInRing(x, y, polygon[0]));
+  }
+
+  function findProvinceAtCoord(coord) {
+    if (!chinaGeoJson || !validCoord(coord)) return null;
+    const [x, y] = coord.map(Number);
+    for (const feature of chinaGeoJson.features) {
+      if (pointInGeometry(feature.geometry, x, y)) return feature.properties?.name || null;
+    }
+    return null;
   }
 
   function updateDynastyInfo(dynasty) {
@@ -154,12 +391,12 @@ window.ChinaMap = (function() {
   function updateMapRegions(dynasty) {
     if (!chart) return;
 
-    const regions = [];
+    const provinceRegions = [];
 
     if (dynasty.sub_dynasties && dynasty.sub_dynasties.length > 0) {
       dynasty.sub_dynasties.forEach(sub => {
         sub.territory.forEach(prov => {
-          regions.push({
+          provinceRegions.push({
             name: toFullName(prov),
             itemStyle: { areaColor: sub.color || '#cccccc' },
           });
@@ -167,7 +404,7 @@ window.ChinaMap = (function() {
       });
     } else {
       dynasty.provinces.forEach(prov => {
-        regions.push({
+        provinceRegions.push({
           name: toFullName(prov),
           itemStyle: { areaColor: dynasty.color || '#cccccc' },
         });
@@ -206,10 +443,13 @@ window.ChinaMap = (function() {
     const newMainMap = {
       name: 'mainMap',
       type: 'map',
-      map: currentMapName,
+      map: currentHistoryGeo ? `china_history_${currentHistoryRoute.snap}` : currentMapName,
       geoIndex: 0,
-      data: regions,
+      data: provinceRegions,
       zoom: 1.2,
+      z: 2,
+      itemStyle: { areaColor: 'transparent', borderWidth: 0 },
+      emphasis: { disabled: true },
     };
     const newCapital = {
       name: 'capitalSeries',
@@ -222,13 +462,38 @@ window.ChinaMap = (function() {
       itemStyle: { color: '#d32f2f' },
     };
 
-    const newSeries = existing.slice();
-    if (mainMapIdx >= 0) newSeries[mainMapIdx] = newMainMap;
-    else newSeries.push(newMainMap);
-    if (capitalIdx >= 0) newSeries[capitalIdx] = newCapital;
+    const newSeries = existing.filter(s => s.name !== 'historyPolities');
+    if (mainMapIdx >= 0) {
+      const idx = newSeries.findIndex(s => s.name === 'mainMap');
+      if (idx >= 0) newSeries[idx] = newMainMap;
+      else newSeries.push(newMainMap);
+    } else newSeries.push(newMainMap);
+    const capitalIndex = newSeries.findIndex(s => s.name === 'capitalSeries');
+    if (capitalIndex >= 0) newSeries[capitalIndex] = newCapital;
     else newSeries.push(newCapital);
 
-    chart.setOption({ series: newSeries }, false);
+    const view = chart.getOption().geo?.[0] || {};
+    chart.setOption({
+      geo: {
+        map: currentHistoryGeo ? `china_history_${currentHistoryRoute.snap}` : currentMapName,
+        center: view.center || MAP_CENTER,
+        zoom: view.zoom || 1.2,
+        itemStyle: currentHistoryGeo
+          ? {
+              areaColor: 'rgba(255,255,255,0)',
+              borderColor: 'rgba(120,120,120,0.24)',
+              borderWidth: 0.55,
+            }
+          : {
+              areaColor: '#ffffff',
+              borderColor: '#333333',
+              borderWidth: 0.8,
+            },
+        regions: currentHistoryGeo ? historySeriesData() : provinceRegions,
+      },
+    });
+
+    chart.setOption({ series: newSeries }, { replaceMerge: ['series'] });
   }
 
   function parseCapital(str) {
@@ -244,10 +509,20 @@ window.ChinaMap = (function() {
   /**
    * 地图平滑聚焦到指定坐标（最大 zoom 5，对应滚轮最大缩放）
    */
+  function resolveNodeCoord(node) {
+    if (!node) return null;
+    if (validCoord(node.coord)) return node.coord.map(Number);
+    if (node.province && node.city) {
+      return HISTORY_DATA.getLocation(`${node.province}·${node.city}`);
+    }
+    if (node.location) return HISTORY_DATA.getLocation(node.location);
+    return null;
+  }
+
   function focusOnCoord(coord, zoom = 5) {
     if (!chart || !coord) return;
     chart.setOption({
-      geo: [{ center: [...coord], zoom: zoom }],
+      geo: { center: [...coord], zoom: zoom },
     });
   }
 
@@ -273,11 +548,20 @@ window.ChinaMap = (function() {
     chars.forEach(c => {
       if (c.birth == null || c.death == null) return;
       if (c.birth <= year && year <= c.death) {
-        // 取 tracks[0] 出生地
-        const birthTrack = (c.tracks && c.tracks.length > 0) ? c.tracks[0] : null;
+        // 只有明确的出生坐标/出生记录才能作为金点；普通事件不得冒充出生地。
+        const firstTrack = c.tracks && c.tracks.length > 0 ? c.tracks[0] : null;
+        const explicitBirth = resolveNodeCoord({ coord: c.birthCoord });
+        const isLegacyBirthTrack = firstTrack && !firstTrack.sourceKey && firstTrack.year === c.birth;
+        const isVerifiedBirth = firstTrack && firstTrack.year === c.birth &&
+          /诞|出生|生于|故里/.test(String(firstTrack.label || firstTrack.title || ''));
+        const birthTrack = explicitBirth || isVerifiedBirth
+          ? (explicitBirth ? { coord: explicitBirth } : firstTrack)
+          : (isLegacyBirthTrack ? firstTrack : null);
         if (!birthTrack) return;
-        const key = `${birthTrack.province}·${birthTrack.city}`;
-        const coord = HISTORY_DATA.getLocation(key);
+        const key = birthTrack.coord
+          ? `coord:${birthTrack.coord.join(',')}`
+          : `${birthTrack.province}·${birthTrack.city}`;
+        const coord = resolveNodeCoord(birthTrack);
         if (!coord) return;
         // 同坐标只显示一个点，但多人的名字合并
         if (seenKeys.has(key)) return;
@@ -343,7 +627,7 @@ window.ChinaMap = (function() {
       return;
     }
 
-    const coord = HISTORY_DATA.getLocation(`${trackPoint.province}·${trackPoint.city}`);
+    const coord = resolveNodeCoord(trackPoint);
     if (!coord) return;
 
     const markSeries = {
@@ -392,7 +676,7 @@ window.ChinaMap = (function() {
   function drawSegment(character, prevNode, currNode) {
     if (!chart || !currNode) return;
 
-    const currCoord = HISTORY_DATA.getLocation(`${currNode.province}·${currNode.city}`);
+    const currCoord = resolveNodeCoord(currNode);
     if (!currCoord) { removePath(); return; }
 
     // ===== 平滑聚焦到当前节点位置（滚轮最大 zoom 5）=====
@@ -411,7 +695,7 @@ window.ChinaMap = (function() {
 
     // ===== 单段虚线（上一个点 → 当前点）=====
     if (prevNode) {
-      const prevCoord = HISTORY_DATA.getLocation(`${prevNode.province}·${prevNode.city}`);
+      const prevCoord = resolveNodeCoord(prevNode);
       if (prevCoord) {
         scatterData.unshift({
           name: `${MainTimeline.formatYear(prevNode.year)} · ${prevNode.city}`,
@@ -510,7 +794,7 @@ window.ChinaMap = (function() {
     for (let i = 0; i < arr.length; i++) {
       if (arr[i].name === newSeries.name) { idx = i; break; }
     }
-    if (idx >= 0) arr[idx] = newSeries;
+    if (idx >= 0) arr[idx] = { ...arr[idx], ...newSeries };
     else arr.push(newSeries);
     chart.setOption({ series: arr }, { replaceMerge: ['series'] });
   }
@@ -526,12 +810,12 @@ window.ChinaMap = (function() {
    */
   function findTrackPoint(character, year) {
     if (!character.tracks || character.tracks.length === 0) return null;
-    const exact = character.tracks.find(t => t.year === year);
+    const exact = character.tracks.find(t => t.year === year && resolveNodeCoord(t));
     if (exact) return exact;
     let best = null;
     let bestDist = Infinity;
     character.tracks.forEach(t => {
-      if (t.year <= year) {
+      if (t.year <= year && resolveNodeCoord(t)) {
         const dist = year - t.year;
         if (dist < bestDist) { bestDist = dist; best = t; }
       }
