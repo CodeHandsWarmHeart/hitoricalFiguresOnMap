@@ -125,6 +125,11 @@
       }
     });
 
+    // ⭐ 初始化后立即渲染当前年份（setYear 当年份未变化时不会触发 yearChange）
+    const initialYear = MainTimeline.getYear();
+    ChinaMap.updateByYear(initialYear);
+    CharacterList.updateByYear(initialYear);
+
     // 地图点击省份 → 选中并更新右侧面板
     ChinaMap.on('provinceClick', (fullName) => {
       currentProvince = fullToShort(fullName);

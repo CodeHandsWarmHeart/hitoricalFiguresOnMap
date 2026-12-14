@@ -118,11 +118,16 @@
 
   // 把 Promise 挂到 window，boot() 里 await 它
   window.__dataReady = (async () => {
+    // 每个文件单独 catch：一个坏了不影响其他数据，也不会丢弃已成功的 characters
+    const fetchJson = (p) => fetch(CDN_BASE + p)
+      .then(r => r.ok ? r.json() : null)
+      .catch(e => { console.warn('JSON 加载失败:', p, e.message); return null; });
+
     try {
       const [chars, locs, dyns] = await Promise.all([
-        fetch(CDN_BASE + 'data/characters.json').then(r => r.ok ? r.json() : null),
-        fetch(CDN_BASE + 'data/locations.json').then(r => r.ok ? r.json() : null),
-        fetch(CDN_BASE + 'data/dynasties.json').then(r => r.ok ? r.json() : null),
+        fetchJson('data/characters.json'),
+        fetchJson('data/locations.json'),
+        fetchJson('data/dynasties.json'),
       ]);
       if (chars)  HISTORY_DATA.characters = chars;
       if (locs)   HISTORY_DATA.locations  = locs;
