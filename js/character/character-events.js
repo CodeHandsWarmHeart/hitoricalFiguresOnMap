@@ -98,7 +98,17 @@ window.CharacterEvents = (function() {
       im.src = imgUrl;
       im.alt = img.alt || event.subtitle || '';
       im.loading = 'lazy';
-      im.onerror = () => { wrap.style.display = 'none'; };
+      // CDN 加载失败时回退到同域原始路径；同域也失败才隐藏
+      im.onerror = () => {
+        const localUrl = img.url;
+        if (imgUrl !== localUrl && !im.dataset.fallback) {
+          im.dataset.fallback = '1';
+          im.src = localUrl;
+          a.href = localUrl;
+        } else {
+          wrap.style.display = 'none';
+        }
+      };
 
       a.appendChild(im);
       wrap.appendChild(a);

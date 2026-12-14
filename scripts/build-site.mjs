@@ -38,11 +38,33 @@ if (!version) {
   version = `${sha}-${Date.now().toString(36)}`;
 }
 
-// 图片 CDN：优先 --img-cdn，其次环境变量 IMG_CDN（R2 公开地址，末尾会自动补 /）
+// 图片 CDN：优先 --img-cdn，其次环境变量 IMG_CDN
+// 特殊值 "jsdelivr"：自动解析为 https://cdn.jsdelivr.net/gh/owner/repo@<完整commit>/
+// 固定到 commit 可避免 @main 的缓存延迟；图片随代码版本 immutable。
 let imgCdn = arg('img-cdn', process.env.IMG_CDN || '');
+if (/^jsdelivr$/i.test(imgCdn)) {
+  let repo = process.env.GITHUB_REPOSITORY || '';
+  if (!repo) {
+    try {
+      const remote = execSync('git remote get-url origin', { cwd: ROOT, encoding: 'utf8' }).trim();
+      const m = remote.match(/github\.com[:/]([^/]+\/[^/]+?)(?:\.git)?$/i);
+      if (m) repo = m[1];
+    } catch { /* ignore */ }
+  }
+  const sha = process.env.GITHUB_SHA || (() => {
+    try { return execSync('git rev-parse HEAD', { cwd: ROOT, encoding: 'utf8' }).trim(); }
+    catch { return ''; }
+  })();
+  if (repo && sha) {
+    imgCdn = `https://cdn.jsdelivr.net/gh/${repo}@${sha}/`;
+  } else {
+    console.warn('⚠️ jsDelivr 自动解析失败（缺 repo 或 sha），IMG_CDN 留空');
+    imgCdn = '';
+  }
+}
 if (imgCdn && !imgCdn.endsWith('/')) imgCdn += '/';
 if (imgCdn && !/^https?:\/\//i.test(imgCdn)) {
-  console.warn(`⚠️ 忽略非法 IMG_CDN（必须 http(s) 开头）: ${imgCdn}`);
+  console.warn(`⚠️ 忽略非法 IMG_CDN（必须 http(s) 开头或 jsdelivr）: ${imgCdn}`);
   imgCdn = '';
 }
 
