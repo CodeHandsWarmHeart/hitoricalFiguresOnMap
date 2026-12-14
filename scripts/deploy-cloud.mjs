@@ -113,7 +113,7 @@ if (!SKIP_TRAE) {
     // 构建 deploy 包 —— Trae CLI 要求 source-dir 必须在系统临时目录下
     const deployDir = path.join(os.tmpdir(), `trae-deploy-cloud-${Date.now()}`);
     const publicDir = path.join(deployDir, 'public');
-    // 用 build-site 生成带版本号的站点到 public/
+    // 用 build-site 生成带版本号的站点到 public/（继承 process.env.IMG_CDN）
     run(`node scripts/build-site.mjs --out "${publicDir}"`);
     fs.writeFileSync(path.join(deployDir, 'exec-config.json'), '{}');
     

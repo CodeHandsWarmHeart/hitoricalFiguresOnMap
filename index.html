@@ -111,17 +111,24 @@
 
 <!-- 脚本顺序：数据先加载 -->
 
-<!-- 云端数据 Bootstrap（优先 fetch 云端 JSON，失败 fallback 本地 .js） -->
+<!-- 本地 fallback：先同步加载，保证后续任何时刻都有完整数据 -->
+<script src="js/data/dynasties.js?v=__BUILD_VERSION__"></script>
+<script src="js/data/locations.js?v=__BUILD_VERSION__"></script>
+<script src="js/data/characters.js?v=__BUILD_VERSION__"></script>
+
+<!-- 云端数据 Bootstrap：在本地数据之后执行，fetch 成功才覆盖 -->
 <script>
-  // 云端 CDN 地址（留空=同域，填写如 https://cdn.example.com/）
-  const CDN_BASE = '';
+  // JSON 数据地址：留空=同域（不建议把 R2 地址放这里，会有 CORS 要求）
+  const DATA_BASE = '';
+  // 图片 CDN：构建时由 build-site.mjs 注入（R2/CDN 公开地址）；未注入时自动留空走同域
+  window.IMG_CDN = '__IMG_CDN__'.startsWith('http') ? '__IMG_CDN__' : '';
   // 构建时由 scripts/build-site.mjs 替换为 git sha，用于击穿缓存
   const BUILD_VERSION = '__BUILD_VERSION__';
 
   // 把 Promise 挂到 window，boot() 里 await 它
   window.__dataReady = (async () => {
     // 每个文件单独 catch：一个坏了不影响其他数据，也不会丢弃已成功的 characters
-    const fetchJson = (p) => fetch(CDN_BASE + p + '?v=' + BUILD_VERSION)
+    const fetchJson = (p) => fetch(DATA_BASE + p + '?v=' + BUILD_VERSION)
       .then(r => r.ok ? r.json() : null)
       .catch(e => { console.warn('JSON 加载失败:', p, e.message); return null; });
 
@@ -135,13 +142,6 @@
       if (locs)   HISTORY_DATA.locations  = locs;
       if (dyns)   HISTORY_DATA.dynasties  = dyns;
 
-      // 如果配置了 CDN_BASE，把人物事件图相对路径改成云端 URL
-      if (chars && CDN_BASE) {
-        chars.forEach(c => (c.events || []).forEach(evt => (evt.images || []).forEach(img => {
-          if (img.url && img.url.startsWith('images/')) img.url = CDN_BASE + img.url;
-        })));
-      }
-
       console.log('✅ 云端数据加载成功',
         chars ? `人物${chars.length}` : '本地fallback',
         locs ? `坐标${Object.keys(locs).length}` : '',
@@ -151,11 +151,6 @@
     }
   })();
 </script>
-
-<!-- 本地 fallback（必须有，保证无网络也能跑） -->
-<script src="js/data/dynasties.js?v=__BUILD_VERSION__"></script>
-<script src="js/data/locations.js?v=__BUILD_VERSION__"></script>
-<script src="js/data/characters.js?v=__BUILD_VERSION__"></script>
 
 <script src="js/map/china-map.js?v=__BUILD_VERSION__"></script>
 <script src="js/map/character-list.js?v=__BUILD_VERSION__"></script>

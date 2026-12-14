@@ -68,6 +68,13 @@ window.CharacterEvents = (function() {
     }
   }
 
+  // 图片地址：http(s) 绝对地址保持不变；相对路径拼接 IMG_CDN（末尾带 /）
+  function resolveImgUrl(url) {
+    if (!url) return url;
+    if (/^https?:\/\//i.test(url)) return url;
+    return (window.IMG_CDN || '') + url;
+  }
+
   function renderImages(event) {
     const container = document.getElementById('event-images');
     container.innerHTML = '';
@@ -79,14 +86,16 @@ window.CharacterEvents = (function() {
       const wrap = document.createElement('div');
       wrap.className = 'event-img-wrap';
 
+      const imgUrl = resolveImgUrl(img.url);
+
       const a = document.createElement('a');
-      a.href = img.url;
+      a.href = imgUrl;
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
 
       const im = document.createElement('img');
       im.className = 'event-img';
-      im.src = img.url;
+      im.src = imgUrl;
       im.alt = img.alt || event.subtitle || '';
       im.loading = 'lazy';
       im.onerror = () => { wrap.style.display = 'none'; };

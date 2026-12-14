@@ -24,3 +24,8 @@ Thumbs.db
 
 _site/
 _site_test/
+
+# 依赖与本地工具目录
+node_modules/
+.trae/
+.jiangshan-upstream/

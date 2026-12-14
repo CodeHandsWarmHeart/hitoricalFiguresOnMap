@@ -141,17 +141,40 @@ async function main() {
     if (done % 20 === 0) console.log(`    ── ${done}/${images.length} ──`);
   }
 
-  // 输出 CDN_BASE
+  // 输出 IMG_CDN 配置提示
   let cdnBase;
   if (CONFIG.publicUrl) {
     cdnBase = CONFIG.publicUrl.endsWith('/') ? CONFIG.publicUrl : CONFIG.publicUrl + '/';
   } else {
-    cdnBase = `https://${bucket}.r2.dev/`;  // R2 默认公开域名
+    cdnBase = '';
   }
   console.log(`\n🎉 上传完成！`);
-  console.log(`   把 index.html 里的 CDN_BASE 设为：`);
-  console.log(`   const CDN_BASE = '${cdnBase}';`);
-  console.log(`\n   人物图片 URL 也可以直接用：${cdnBase}images/xiangyu/portrait.jpg`);
+  if (cdnBase) {
+    console.log(`   图片 CDN（IMG_CDN）：${cdnBase}`);
+    console.log(`   已写入 .env 的 IMG_CDN（若 .env 存在）。重新部署即生效：`);
+    console.log(`     node scripts/deploy-cloud.mjs --skip-r2`);
+    // 自动把 IMG_CDN 写回 .env（保留其他行，不覆盖密钥）
+    try {
+      const envFile = path.join(ROOT, '.env');
+      if (fs.existsSync(envFile)) {
+        let txt = fs.readFileSync(envFile, 'utf8');
+        if (/^IMG_CDN\s*=.*$/m.test(txt)) {
+          txt = txt.replace(/^IMG_CDN\s*=.*$/m, `IMG_CDN=${cdnBase}`);
+        } else {
+          txt += `\nIMG_CDN=${cdnBase}\n`;
+        }
+        fs.writeFileSync(envFile, txt, 'utf8');
+        console.log(`   ✅ 已更新 .env 中的 IMG_CDN`);
+      }
+    } catch (e) {
+      console.warn(`   ⚠️ 自动写 .env 失败: ${e.message}`);
+    }
+    console.log(`\n   示例图片：${cdnBase}images/xiangyu/portrait.jpg`);
+  } else {
+    console.log(`   ⚠️ 未配置 R2_PUBLIC_URL，无法通过公网访问图片。`);
+    console.log(`   请在 R2 bucket 设置里开启 "Public access / r2.dev" 或绑定自定义域名，`);
+    console.log(`   然后把公开域名填入 .env 的 R2_PUBLIC_URL 和 IMG_CDN。`);
+  }
 }
 
 main().catch(e => { console.error(e); process.exit(1); });

@@ -30,6 +30,8 @@ jobs:
           node-version: 20
 
       - name: Prepare site (versioned assets)
+        env:
+          IMG_CDN: ${{ vars.IMG_CDN }}
         run: node scripts/build-site.mjs --out _site --version "${GITHUB_SHA::7}"
 
       - name: Setup Pages

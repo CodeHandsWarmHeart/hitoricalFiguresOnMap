@@ -38,13 +38,22 @@ if (!version) {
   version = `${sha}-${Date.now().toString(36)}`;
 }
 
+// 图片 CDN：优先 --img-cdn，其次环境变量 IMG_CDN（R2 公开地址，末尾会自动补 /）
+let imgCdn = arg('img-cdn', process.env.IMG_CDN || '');
+if (imgCdn && !imgCdn.endsWith('/')) imgCdn += '/';
+if (imgCdn && !/^https?:\/\//i.test(imgCdn)) {
+  console.warn(`⚠️ 忽略非法 IMG_CDN（必须 http(s) 开头）: ${imgCdn}`);
+  imgCdn = '';
+}
+
 // 清空并重建输出目录
 fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(outDir, { recursive: true });
 
-// index.html：替换版本占位符
+// index.html：替换版本占位符 + 图片 CDN 占位符
 let html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 html = html.split('__BUILD_VERSION__').join(version);
+html = html.split('__IMG_CDN__').join(imgCdn);
 fs.writeFileSync(path.join(outDir, 'index.html'), html, 'utf8');
 
 // 其余运行时目录原样复制
