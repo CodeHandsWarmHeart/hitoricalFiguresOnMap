@@ -127,6 +127,14 @@
       if (chars)  HISTORY_DATA.characters = chars;
       if (locs)   HISTORY_DATA.locations  = locs;
       if (dyns)   HISTORY_DATA.dynasties  = dyns;
+
+      // 如果配置了 CDN_BASE，把人物事件图相对路径改成云端 URL
+      if (chars && CDN_BASE) {
+        chars.forEach(c => (c.events || []).forEach(evt => (evt.images || []).forEach(img => {
+          if (img.url && img.url.startsWith('images/')) img.url = CDN_BASE + img.url;
+        })));
+      }
+
       console.log('✅ 云端数据加载成功',
         chars ? `人物${chars.length}` : '本地fallback',
         locs ? `坐标${Object.keys(locs).length}` : '',

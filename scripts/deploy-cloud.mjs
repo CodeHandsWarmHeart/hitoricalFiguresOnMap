@@ -22,6 +22,17 @@ import { execSync } from 'node:child_process';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 
+// 加载 .env（如果存在）—— 简单实现，无需 dotenv 依赖
+const envPath = path.join(ROOT, '.env');
+if (fs.existsSync(envPath)) {
+  for (const line of fs.readFileSync(envPath, 'utf8').split(/\r?\n/)) {
+    const m = line.match(/^\s*([A-Z_][A-Z0-9_]*)\s*=\s*(.*?)\s*$/);
+    if (m && !process.env[m[1]]) {
+      process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
+    }
+  }
+}
+
 const args = new Set(process.argv.slice(2));
 const SKIP_IMAGES = args.has('--skip-images');
 const SKIP_R2 = args.has('--skip-r2');
@@ -49,8 +60,23 @@ console.log('╔═════════════════════�
 console.log('║     🏯 中国历史人物地图 —— 一键云化部署           ║');
 console.log('╚══════════════════════════════════════════════════╝');
 
-step(1, 'parse-md.mjs（md → characters.js）', () => {
-  run('node scripts/parse-md.mjs');
+step(1, '合并所有 md + parse-md（→ characters.js）', () => {
+  // 自动收集人物 md（all.md 是旧的大合集，排除以免重复；只用各分批源稿）
+  const mdFiles = fs.readdirSync(ROOT)
+    .filter(f => f.endsWith('.md') && f !== 'all.md' && !f.startsWith('_') && f !== 'README.md')
+    .sort();
+  if (mdFiles.length === 0) {
+    console.log('   ⚠️ 未找到 md 源稿，跳过解析（沿用现有 characters.js）');
+    return;
+  }
+  const combined = mdFiles
+    .map(f => `\n\n<!-- ===== 来源：${f} ===== -->\n\n` + fs.readFileSync(path.join(ROOT, f), 'utf8'))
+    .join('\n');
+  const combinedPath = path.join(ROOT, '_combined_all.md');
+  fs.writeFileSync(combinedPath, combined, 'utf8');
+  console.log(`   合并 ${mdFiles.length} 个 md: ${mdFiles.join(', ')}`);
+  run(`node scripts/parse-md.mjs "${combinedPath}"`);
+  fs.unlinkSync(combinedPath);   // 用完即删（临时文件）
 });
 
 step(2, 'post-process-text（清洗文本）', () => {
@@ -96,7 +122,8 @@ if (!SKIP_TRAE) {
     
     const cli = 'C:\\Users\\02\\.trae-cn\\plugins\\trae-remote-official\\deployment\\0.0.43\\skills\\deployment\\bin\\win32-x64\\trae-deploy.exe';
     const title = `云化部署 ${new Date().toISOString().slice(0,16).replace('T',' ')}`;
-    run(`& "${cli}" deployments create --site-id 37ouyxc2ydbbtzmc3v5 --title "${title}" --description "云化:JSON拆出+R2对象存储+CDN加速" --type static-web --source-dir "${deployDir}" --execution-config "${deployDir}/exec-config.json" --app-tags 101,167,267`);
+    // execSync 在 Windows 走 cmd.exe，不能用 PowerShell 的 & 调用符；路径加引号直接执行
+    run(`"${cli}" deployments create --site-id 37ouyxc2ydbbtzmc3v5 --title "${title}" --description "云化:JSON拆出+R2对象存储+CDN加速" --type static-web --source-dir "${deployDir}" --execution-config "${path.join(deployDir, 'exec-config.json')}" --app-tags 101,167,267`);
   });
 } else {
   console.log('   ⏭ 跳过 Trae 部署');

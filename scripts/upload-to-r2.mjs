@@ -12,7 +12,25 @@
  *   5. node scripts/upload-to-r2.mjs
  */
 
-// CONFIG —— 按你自己的 Cloudflare R2 填（也可以写到 .env）
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '..');
+
+// 加载 .env（如果存在）—— 无需 dotenv 依赖；必须在读取 CONFIG 之前执行
+const envPath = path.join(ROOT, '.env');
+if (fs.existsSync(envPath)) {
+  for (const line of fs.readFileSync(envPath, 'utf8').split(/\r?\n/)) {
+    const m = line.match(/^\s*([A-Z_][A-Z0-9_]*)\s*=\s*(.*?)\s*$/);
+    if (m && !process.env[m[1]]) {
+      process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
+    }
+  }
+}
+
+// CONFIG —— 在 .env 之后读取（也可直接填这里，但推荐写 .env，.env 已被 gitignore）
 const CONFIG = {
   accountId: process.env.R2_ACCOUNT_ID || '你的账户ID',
   accessKeyId: process.env.R2_ACCESS_KEY || '你的AccessKey',
@@ -20,13 +38,6 @@ const CONFIG = {
   bucket: process.env.R2_BUCKET || 'history-site',    // 你的 bucket 名
   publicUrl: process.env.R2_PUBLIC_URL || '',          // 公开访问地址（可选）如 https://pub-bucket.r2.dev/
 };
-
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, '..');
 
 // 需要上传的路径映射（本地相对路径 → R2 key）
 const UPLOAD_MAP = [
