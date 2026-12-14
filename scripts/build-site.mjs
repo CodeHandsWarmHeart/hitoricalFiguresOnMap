@@ -42,6 +42,8 @@ if (!version) {
 // 特殊值 "jsdelivr"：自动解析为 https://cdn.jsdelivr.net/gh/owner/repo@<完整commit>/
 // 固定到 commit 可避免 @main 的缓存延迟；图片随代码版本 immutable。
 let imgCdn = arg('img-cdn', process.env.IMG_CDN || '');
+// "direct" = 显式禁用 CDN，图片走站点同域
+if (/^direct$/i.test(imgCdn)) imgCdn = '';
 if (/^jsdelivr$/i.test(imgCdn)) {
   let repo = process.env.GITHUB_REPOSITORY || '';
   if (!repo) {
