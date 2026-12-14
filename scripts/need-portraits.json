@@ -1,0 +1,296 @@
+[
+  {
+    "name": "耶律楚材",
+    "slug": "yeluchucai",
+    "birth": 1190,
+    "death": 1244,
+    "dynasty": "song"
+  },
+  {
+    "name": "郭守敬",
+    "slug": "guoshoujing",
+    "birth": 1231,
+    "death": 1316,
+    "dynasty": "yuan"
+  },
+  {
+    "name": "关汉卿",
+    "slug": "guanhanqing",
+    "birth": 1234,
+    "death": 1300,
+    "dynasty": "yuan"
+  },
+  {
+    "name": "马可·波罗",
+    "slug": "makeboluo",
+    "birth": 1254,
+    "death": 1295,
+    "dynasty": "yuan"
+  },
+  {
+    "name": "郑和",
+    "slug": "zhenghe",
+    "birth": 1371,
+    "death": 1433,
+    "dynasty": "ming"
+  },
+  {
+    "name": "于谦",
+    "slug": "yuqian",
+    "birth": 1398,
+    "death": 1457,
+    "dynasty": "ming"
+  },
+  {
+    "name": "海瑞",
+    "slug": "hairui",
+    "birth": 1514,
+    "death": 1587,
+    "dynasty": "ming"
+  },
+  {
+    "name": "李时珍",
+    "slug": "lizhenshi",
+    "birth": 1518,
+    "death": 1596,
+    "dynasty": "ming"
+  },
+  {
+    "name": "纪晓岚",
+    "slug": "jixiaolan",
+    "birth": 1724,
+    "death": 1805,
+    "dynasty": "qing"
+  },
+  {
+    "name": "和珅",
+    "slug": "heshen",
+    "birth": 1750,
+    "death": 1799,
+    "dynasty": "qing"
+  },
+  {
+    "name": "左宗棠",
+    "slug": "zuozongtang",
+    "birth": 1812,
+    "death": 1885,
+    "dynasty": "qing"
+  },
+  {
+    "name": "寇准",
+    "slug": "kouzhun",
+    "birth": 961,
+    "death": 1023,
+    "dynasty": "song"
+  },
+  {
+    "name": "包拯",
+    "slug": "baozheng",
+    "birth": 999,
+    "death": 1062,
+    "dynasty": "song"
+  },
+  {
+    "name": "欧阳修",
+    "slug": "ouyangxiu",
+    "birth": 1007,
+    "death": 1072,
+    "dynasty": "song"
+  },
+  {
+    "name": "苏轼",
+    "slug": "sushi",
+    "birth": 1037,
+    "death": 1101,
+    "dynasty": "song"
+  },
+  {
+    "name": "李清照",
+    "slug": "liqingzhao",
+    "birth": 1084,
+    "death": 1155,
+    "dynasty": "song"
+  },
+  {
+    "name": "岳飞",
+    "slug": "yuefei",
+    "birth": 1103,
+    "death": 1142,
+    "dynasty": "song"
+  },
+  {
+    "name": "陆游",
+    "slug": "luyou",
+    "birth": 1125,
+    "death": 1210,
+    "dynasty": "song"
+  },
+  {
+    "name": "王安石",
+    "slug": "wanganshi",
+    "birth": 1021,
+    "death": 1086,
+    "dynasty": "song"
+  },
+  {
+    "name": "辛弃疾",
+    "slug": "xinqiji",
+    "birth": 1140,
+    "death": 1207,
+    "dynasty": "song"
+  },
+  {
+    "name": "沈括",
+    "slug": "shenkuo",
+    "birth": 1031,
+    "death": 1095,
+    "dynasty": "song"
+  },
+  {
+    "name": "晏殊",
+    "slug": "yanshu",
+    "birth": 991,
+    "death": 1055,
+    "dynasty": "song"
+  },
+  {
+    "name": "张载",
+    "slug": "zhangzai",
+    "birth": 1020,
+    "death": 1077,
+    "dynasty": "song"
+  },
+  {
+    "name": "毛泽东",
+    "slug": "maozedong",
+    "birth": 1893,
+    "death": 1976,
+    "dynasty": "jindai"
+  },
+  {
+    "name": "周恩来",
+    "slug": "zhouenlai",
+    "birth": 1898,
+    "death": 1976,
+    "dynasty": "jindai"
+  },
+  {
+    "name": "邓小平",
+    "slug": "dengxiaoping",
+    "birth": 1904,
+    "death": 1997,
+    "dynasty": "jindai"
+  },
+  {
+    "name": "钱学森",
+    "slug": "qianxuesen",
+    "birth": 1911,
+    "death": 2009,
+    "dynasty": "jindai"
+  },
+  {
+    "name": "邓稼先",
+    "slug": "dengjiaxian",
+    "birth": 1924,
+    "death": 1986,
+    "dynasty": "jindai"
+  },
+  {
+    "name": "袁隆平",
+    "slug": "yuanlongping",
+    "birth": 1930,
+    "death": 2021,
+    "dynasty": "jindai"
+  },
+  {
+    "name": "李四光",
+    "slug": "lisiguang",
+    "birth": 1889,
+    "death": 1971,
+    "dynasty": "jindai"
+  },
+  {
+    "name": "华罗庚",
+    "slug": "huagelueng",
+    "birth": 1910,
+    "death": 1985,
+    "dynasty": "jindai"
+  },
+  {
+    "name": "詹天佑",
+    "slug": "zhantianyou",
+    "birth": 1861,
+    "death": 1919,
+    "dynasty": "jindai"
+  },
+  {
+    "name": "梁启超",
+    "slug": "liangqichao",
+    "birth": 1873,
+    "death": 1929,
+    "dynasty": "jindai"
+  },
+  {
+    "name": "孙中山",
+    "slug": "sunyatsen",
+    "birth": 1866,
+    "death": 1925,
+    "dynasty": "jindai"
+  },
+  {
+    "name": "黄兴",
+    "slug": "huangxing",
+    "birth": 1874,
+    "death": 1916,
+    "dynasty": "jindai"
+  },
+  {
+    "name": "宋教仁",
+    "slug": "songjiaoren",
+    "birth": 1882,
+    "death": 1913,
+    "dynasty": "jindai"
+  },
+  {
+    "name": "蔡锷",
+    "slug": "caie",
+    "birth": 1882,
+    "death": 1916,
+    "dynasty": "jindai"
+  },
+  {
+    "name": "袁世凯",
+    "slug": "yuanshikai",
+    "birth": 1859,
+    "death": 1916,
+    "dynasty": "jindai"
+  },
+  {
+    "name": "段祺瑞",
+    "slug": "duanqirui",
+    "birth": 1865,
+    "death": 1936,
+    "dynasty": "jindai"
+  },
+  {
+    "name": "蔡元培",
+    "slug": "caiapeiyuan",
+    "birth": 1868,
+    "death": 1940,
+    "dynasty": "jindai"
+  },
+  {
+    "name": "林徽因",
+    "slug": "linhuiyin",
+    "birth": 1904,
+    "death": 1955,
+    "dynasty": "jindai"
+  },
+  {
+    "name": "张学良",
+    "slug": "zhangxueliang",
+    "birth": 1901,
+    "death": 2001,
+    "dynasty": "jindai"
+  }
+]

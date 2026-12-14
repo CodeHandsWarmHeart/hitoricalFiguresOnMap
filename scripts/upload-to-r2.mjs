@@ -1,0 +1,146 @@
+#!/usr/bin/env node
+/**
+ * upload-to-r2.mjs
+ * 把 data/*.json + images/*.jpg 上传到 Cloudflare R2（对象存储，免费额度）
+ * 用 AWS SDK v3（S3Client），R2 完全兼容 S3 API
+ *
+ * 使用前：
+ *   1. 在 Cloudflare Dashboard 创建 R2 Bucket：https://dash.cloudflare.com/?to=/:account/r2/new
+ *   2. 创建 API Token 拿到 ACCESS_KEY_ID + SECRET_ACCESS_KEY + ACCOUNT_ID
+ *   3. 填到下面 CONFIG 或 .env 文件
+ *   4. npm i @aws-sdk/client-s3 dotenv
+ *   5. node scripts/upload-to-r2.mjs
+ */
+
+// CONFIG —— 按你自己的 Cloudflare R2 填（也可以写到 .env）
+const CONFIG = {
+  accountId: process.env.R2_ACCOUNT_ID || '你的账户ID',
+  accessKeyId: process.env.R2_ACCESS_KEY || '你的AccessKey',
+  secretAccessKey: process.env.R2_SECRET_KEY || '你的SecretKey',
+  bucket: process.env.R2_BUCKET || 'history-site',    // 你的 bucket 名
+  publicUrl: process.env.R2_PUBLIC_URL || '',          // 公开访问地址（可选）如 https://pub-bucket.r2.dev/
+};
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '..');
+
+// 需要上传的路径映射（本地相对路径 → R2 key）
+const UPLOAD_MAP = [
+  { local: 'data/characters.json', r2: 'data/characters.json', contentType: 'application/json' },
+  { local: 'data/locations.json',  r2: 'data/locations.json',  contentType: 'application/json' },
+  { local: 'data/dynasties.json',  r2: 'data/dynasties.json',  contentType: 'application/json' },
+];
+
+// 收集所有图片
+function collectImages() {
+  const map = [];
+  const imgDir = path.join(ROOT, 'images');
+  if (!fs.existsSync(imgDir)) return map;
+  
+  const dirs = fs.readdirSync(imgDir).filter(d => {
+    const full = path.join(imgDir, d);
+    return fs.statSync(full).isDirectory();
+  });
+  
+  for (const dir of dirs) {
+    const dirPath = path.join(imgDir, dir);
+    const files = fs.readdirSync(dirPath).filter(f => f.endsWith('.jpg'));
+    for (const f of files) {
+      map.push({
+        local: `images/${dir}/${f}`,
+        r2:    `images/${dir}/${f}`,
+        contentType: 'image/jpeg',
+      });
+    }
+  }
+  return map;
+}
+
+async function uploadOne(s3, bucket, item) {
+  const localPath = path.join(ROOT, item.local);
+  if (!fs.existsSync(localPath)) {
+    console.log(`  ⏭ 不存在，跳过: ${item.local}`);
+    return null;
+  }
+  const Body = fs.readFileSync(localPath);
+  await s3.putObject({
+    Bucket: bucket,
+    Key: item.r2,
+    Body,
+    ContentType: item.contentType,
+    CacheControl: item.contentType.startsWith('image/') ? 'public, max-age=31536000, immutable'
+                                                         : 'public, max-age=604800',
+  });
+  const sizeKB = Math.round(Body.length / 1024);
+  return `  ✅ ${item.r2} (${sizeKB}KB)`;
+}
+
+async function main() {
+  // 懒加载依赖（没装就提示）
+  let S3Client, PutObjectCommand;
+  try {
+    const aws = await import('@aws-sdk/client-s3');
+    S3Client = aws.S3Client;
+    PutObjectCommand = aws.PutObjectCommand;
+  } catch {
+    console.error(`❌ 需要先装依赖：
+  cd d:/website
+  npm init -y
+  npm i @aws-sdk/client-s3`);
+    process.exit(1);
+  }
+
+  if (CONFIG.accountId.startsWith('你的')) {
+    console.error('❌ 请先填 CONFIG 或 .env 里的 R2 凭据');
+    console.error('   获取：https://dash.cloudflare.com/?to=/:account/r2/new');
+    process.exit(1);
+  }
+
+  const s3 = new S3Client({
+    region: 'auto',
+    endpoint: `https://${CONFIG.accountId}.r2.cloudflarestorage.com`,
+    credentials: {
+      accessKeyId: CONFIG.accessKeyId,
+      secretAccessKey: CONFIG.secretAccessKey,
+    },
+  });
+
+  const bucket = CONFIG.bucket;
+  console.log(`📤 开始上传 → R2 bucket: ${bucket}`);
+  
+  // 先传 JSON 数据
+  console.log('\n📄 JSON 数据：');
+  for (const item of UPLOAD_MAP) {
+    const line = await uploadOne(s3, bucket, item);
+    if (line) console.log(line);
+  }
+
+  // 再传图片
+  const images = collectImages();
+  console.log(`\n🖼 图片：共 ${images.length} 张`);
+  let done = 0;
+  for (const item of images) {
+    const line = await uploadOne(s3, bucket, item);
+    if (line) console.log(line);
+    done++;
+    if (done % 20 === 0) console.log(`    ── ${done}/${images.length} ──`);
+  }
+
+  // 输出 CDN_BASE
+  let cdnBase;
+  if (CONFIG.publicUrl) {
+    cdnBase = CONFIG.publicUrl.endsWith('/') ? CONFIG.publicUrl : CONFIG.publicUrl + '/';
+  } else {
+    cdnBase = `https://${bucket}.r2.dev/`;  // R2 默认公开域名
+  }
+  console.log(`\n🎉 上传完成！`);
+  console.log(`   把 index.html 里的 CDN_BASE 设为：`);
+  console.log(`   const CDN_BASE = '${cdnBase}';`);
+  console.log(`\n   人物图片 URL 也可以直接用：${cdnBase}images/xiangyu/portrait.jpg`);
+}
+
+main().catch(e => { console.error(e); process.exit(1); });

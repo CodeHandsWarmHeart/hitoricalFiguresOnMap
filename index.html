@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中国历史人物 · 生平足迹</title>
+<link rel="stylesheet" href="css/main.css">
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+</head>
+<body>
+
+<!-- 主容器 -->
+<div id="app">
+
+  <!-- 顶部标题栏 -->
+  <header class="top-bar">
+    <div class="title">
+      <h1>中国历史人物 · 生平足迹</h1>
+      <p class="subtitle">拖动时间轴，见证千古风流人物</p>
+    </div>
+    <div class="dynasty-info" id="dynasty-info">
+      <span class="dynasty-name">—</span>
+      <span class="dynasty-capital">—</span>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <div class="main-content">
+
+    <!-- 左侧：历史人物列表 -->
+    <aside class="left-panel" id="character-list-panel">
+      <div class="panel-header">
+        <span id="character-count">—</span>
+        <span class="panel-title">历史人物</span>
+      </div>
+      <div class="character-list" id="character-list"></div>
+    </aside>
+
+    <!-- 中央：地图 -->
+    <div class="map-area" id="map-area">
+      <div id="china-map"></div>
+
+      <!-- 地图上方：事件展示区（选中人物后显示） -->
+      <div class="event-display" id="event-display" style="display:none;">
+        <div class="event-header">
+          <span class="event-title" id="event-title">—</span>
+          <span class="event-meta" id="event-meta">—</span>
+        </div>
+        <div class="event-images" id="event-images"></div>
+        <div class="event-body">
+          <p id="event-text">—</p>
+        </div>
+        <div class="event-collaborators" id="event-collaborators"></div>
+      </div>
+
+      <!-- 地图中央：位置标签 -->
+      <div class="location-label" id="location-label"></div>
+    </div>
+
+    <!-- 右侧：暂留（将来可扩展） -->
+    <aside class="right-panel" id="right-panel">
+      <div class="panel-header">
+        <span class="panel-title">详情</span>
+      </div>
+      <div class="right-content" id="right-content">
+        <p class="hint">拖动时间轴，左侧会出现该年份存活的历史人物。<br>点选人物后，下方会出现该人物专属的时间轴。</p>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- 底部时间轴区 -->
+  <footer class="timeline-area">
+
+    <!-- 主时间轴 -->
+    <div class="main-timeline-container">
+      <div class="timeline-labels" id="main-timeline-labels"></div>
+      <div class="main-timeline" id="main-timeline">
+        <div class="timeline-track">
+          <div class="timeline-dynasties" id="timeline-dynasties"></div>
+          <div class="timeline-bar" id="timeline-bar"></div>
+          <div class="timeline-handle" id="main-timeline-handle">
+            <div class="handle-tooltip" id="main-handle-tooltip">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 人物子时间轴（选中人物后显示） -->
+    <div class="char-timeline-container" id="char-timeline-container" style="display:none;">
+      <div class="char-timeline-header">
+        <span class="char-timeline-name" id="char-timeline-name">—</span>
+        <span class="char-timeline-lifespan" id="char-timeline-lifespan">—</span>
+        <button class="char-timeline-close" id="char-timeline-close" title="关闭">✕</button>
+      </div>
+      <div class="char-timeline" id="char-timeline">
+        <div class="timeline-track">
+          <div class="char-timeline-bar" id="char-timeline-bar"></div>
+          <div class="char-timeline-events" id="char-timeline-events"></div>
+          <!--<div class="timeline-handle" id="char-timeline-handle">
+            <div class="handle-tooltip" id="char-handle-tooltip">—</div>
+            </div>
+          -->
+        </div>
+      </div>
+    </div>
+
+  </footer>
+
+</div>
+
+<!-- 脚本顺序：数据先加载 -->
+
+<!-- 云端数据 Bootstrap（优先 fetch 云端 JSON，失败 fallback 本地 .js） -->
+<script>
+  // 云端 CDN 地址（留空=同域，填写如 https://cdn.example.com/）
+  const CDN_BASE = '';
+
+  // 把 Promise 挂到 window，boot() 里 await 它
+  window.__dataReady = (async () => {
+    try {
+      const [chars, locs, dyns] = await Promise.all([
+        fetch(CDN_BASE + 'data/characters.json').then(r => r.ok ? r.json() : null),
+        fetch(CDN_BASE + 'data/locations.json').then(r => r.ok ? r.json() : null),
+        fetch(CDN_BASE + 'data/dynasties.json').then(r => r.ok ? r.json() : null),
+      ]);
+      if (chars)  HISTORY_DATA.characters = chars;
+      if (locs)   HISTORY_DATA.locations  = locs;
+      if (dyns)   HISTORY_DATA.dynasties  = dyns;
+      console.log('✅ 云端数据加载成功',
+        chars ? `人物${chars.length}` : '本地fallback',
+        locs ? `坐标${Object.keys(locs).length}` : '',
+        dyns ? `朝代${dyns.length}` : '');
+    } catch (e) {
+      console.warn('⚠️ 云端加载失败，用本地.js:', e.message);
+    }
+  })();
+</script>
+
+<!-- 本地 fallback（必须有，保证无网络也能跑） -->
+<script src="js/data/dynasties.js"></script>
+<script src="js/data/locations.js"></script>
+<script src="js/data/characters.js"></script>
+
+<script src="js/map/china-map.js"></script>
+<script src="js/map/character-list.js"></script>
+<script src="js/timeline/main-timeline.js"></script>
+<script src="js/character/character-timeline.js"></script>
+<script src="js/character/character-path.js"></script>
+<script src="js/character/character-events.js"></script>
+
+<script src="js/main.js"></script>
+
+</body>
+</html>

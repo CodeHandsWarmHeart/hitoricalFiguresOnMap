@@ -1,0 +1,23 @@
+# 部署产物
+_deploy/
+public/
+
+# 临时任务文件
+_batch_*.json
+_gen_tasks_*.json
+_events_only.json
+_newtasks.json
+_tasks_prompt.json
+_test*.txt
+
+# 本地环境变量（含 R2 密钥，绝不提交）
+.env
+.env.local
+
+# 编辑器
+.vscode/
+.idea/
+
+# 系统
+.DS_Store
+Thumbs.db
